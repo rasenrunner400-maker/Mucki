@@ -93,6 +93,7 @@ danach und sperrt das Senden.
   Zurücksetzen bei `$('next')`.
 - Steuerliche Hinweise (Paragrafen, 50-€-Grenze) nur nach Vorgabe der Kanzlei
   ändern, nicht eigenmächtig umformulieren.
+  Grundlagen stehen in `fachwissen/`; nur Merkblätter mit Status „geprüft“ verwenden.
 - Stil beibehalten: Nymphensittich mit Brille, Blau/Koralle/Gelb, helles und
   dunkles Design, große Tippflächen.
 - Vor dem Abschluss den ganzen Ablauf in Handygröße testen (alle drei
