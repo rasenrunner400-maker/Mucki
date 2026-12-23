@@ -13,6 +13,7 @@ diesen Ordner in der App nicht.
 
 ## Merkblätter
 
+- [Checklisten für Mandanten](checklisten.md)
 - [Bewirtung](bewirtung.md)
 - [Geschenke an Kunden und Geschäftspartner](geschenke-kunden.md)
 - [Geschenke an Mitarbeiter](geschenke-mitarbeiter.md)
