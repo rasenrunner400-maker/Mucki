@@ -212,6 +212,7 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 150px;display:grid;gap:14px
 .box p{margin:0 0 14px;color:var(--mute)}
 .addr{display:flex;gap:8px;align-items:center;background:var(--soft);border-radius:14px;padding:12px 14px;font-weight:600;word-break:break-all}
 .box input{width:100%;font:inherit;font-size:16px;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.box .keep{background:var(--soft);color:var(--ink);border-radius:14px;padding:12px 14px;font-weight:800}
 .box .adderr{color:light-dark(#a42a20,#ffb3ba);font-weight:700;margin:8px 0 0}
 .row{display:flex;gap:10px;margin-top:18px}
 .row button{flex:1;min-height:56px;border-radius:16px;font-weight:600}
@@ -273,6 +274,7 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 150px;display:grid;gap:14px
     <div class="ok"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
     <h2 id="doneT">Gesendet!</h2>
     <p id="doneP">Der Beleg ist unterwegs zu Invoice Fetcher.</p>
+    <p class="keep">Bitte das Original aufheben.</p>
     <div class="row"><button class="pri" id="next">Nächster Beleg</button></div>
   </div>
 </div>
@@ -379,6 +381,7 @@ const EXTRA = {
   Normal: () => '',
   Bewirtung: () => `<div class="fld">Ist der Bewirtungsbeleg ausgefüllt?<span class="req">*</span>
       <div class="seg" id="bw"><button data-b="ja" aria-pressed="false">Ja, ausgefüllt</button><button data-b="nein" aria-pressed="false">Nein</button></div></div>
+    <p class="note">Trinkgeld bitte auf der Rechnung notieren.</p>
     <div id="bwarn"></div>`,
   Geschenk: () => `<div class="fld">Wer hat das Geschenk bekommen?<span class="req">*</span>
       <div class="seg" id="empf"><button data-e="Kunde / Geschäftspartner" aria-pressed="false">Kunde / Geschäftspartner</button><button data-e="Mitarbeiter" aria-pressed="false">Mitarbeiter</button></div></div>
@@ -415,8 +418,8 @@ $('extra').addEventListener('click', e => {
 
 function geschenkWarn(){
   const w = $('gwarn'); if (!w) return;
-  w.innerHTML = st.ex.empf === 'Mitarbeiter' ? '<div class="alert soft">Geschenk an Mitarbeiter: Die Kanzlei prüft die lohnsteuerliche Behandlung.</div>'
-    : st.ex.empf ? '<div class="alert" role="alert"><b>Empfänger auf dem Beleg notieren!</b>Geschenke an Kunden und Geschäftspartner sind nur bis 50 € pro Empfänger und Jahr abziehbar. Jeder Empfänger muss mit Namen aufgezeichnet werden (§ 4 Abs. 5 Satz 1 Nr. 1 und Abs. 7 EStG).</div>' : '';
+  w.innerHTML = st.ex.empf === 'Mitarbeiter' ? '<div class="alert soft"><b>Name und Anlass auf dem Beleg notieren!</b>Grenzen: 60 € bei persönlichem Anlass, z. B. Geburtstag, sonst 50 € im Monat. Die Kanzlei prüft die lohnsteuerliche Behandlung.</div>'
+    : st.ex.empf ? '<div class="alert" role="alert"><b>Empfänger auf dem Beleg notieren!</b>Geschenke an Kunden und Geschäftspartner sind nur bis 50 € pro Empfänger und Jahr abziehbar – ohne Umsatzsteuer, wenn Sie Vorsteuer abziehen, sonst mit Umsatzsteuer. Jeder Empfänger muss mit Namen aufgezeichnet werden (§ 4 Abs. 5 Satz 1 Nr. 1 und Abs. 7 EStG).</div>' : '';
 }
 
 function update(){

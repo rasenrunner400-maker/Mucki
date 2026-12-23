@@ -34,13 +34,15 @@ bedienen die App nebenbei am Handy, ohne Einweisung. Für jede Änderung gilt:
    - *Bewirtung:* „Ist der Bewirtungsbeleg ausgefüllt?“ Bei „Nein“ kommt ein
      Warnhinweis, und Senden ist gesperrt.
    - *Geschenk:* Empfänger Kunde/Geschäftspartner (Hinweis auf 50-€-Grenze und
-     Namen auf dem Beleg) oder Mitarbeiter (Hinweis auf Lohnsteuerprüfung).
+     Namen auf dem Beleg) oder Mitarbeiter (Hinweis auf Grenzen, Name und Anlass,
+     Lohnsteuerprüfung).
 3. **Wie wurde bezahlt?** Bar, EC-Karte oder Kreditkarte.
 4. **Prüffenster „Alles bereit?“:** Vorschau und Checkliste. Fehlende Angaben
    sperren das Senden; dunkle oder unscharfe Fotos geben nur eine Warnung.
 5. **Senden:** Die App kopiert die Empfänger-Adresse und öffnet den
    Teilen-Dialog des Handys. Der Mandant wählt Gmail, fügt die Adresse ein und
    sendet. Ersatzweise gibt es PDF-Download und `mailto:`-Link.
+   Danach erinnert die App daran, das Original aufzuheben (gilt für alle Belege).
 
 Das PDF ist immer **eine A4-Seite** mit allen Fotos, Kopfzeile und rotem Stempel
 der Zahlungsart, bei Bewirtung und Geschenk zusätzlich mit Angaben am Seitenende.

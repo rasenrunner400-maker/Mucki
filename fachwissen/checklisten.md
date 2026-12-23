@@ -1,6 +1,6 @@
 # Checklisten für Mandanten
 
-> **Status: ENTWURF, von der Kanzlei noch nicht freigegeben**; Vorgaben der Kanzlei (unten) sind eingearbeitet (Stand Dezember 2026)
+> **Status: geprüft, von der Kanzlei freigegeben am 23.12.2026**
 
 ## Für alle Belege
 
