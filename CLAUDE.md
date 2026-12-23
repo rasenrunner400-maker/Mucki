@@ -94,6 +94,8 @@ danach und sperrt das Senden.
 - Steuerliche Hinweise (Paragrafen, 50-€-Grenze) nur nach Vorgabe der Kanzlei
   ändern, nicht eigenmächtig umformulieren.
   Grundlagen stehen in `fachwissen/`; nur Merkblätter mit Status „geprüft“ verwenden.
+  Verlagsliteratur liegt im privaten Repository `mucki-fachliteratur`: nie Texte
+  von dort hierher kopieren, nur eigene Zusammenfassungen und Fundstellen.
 - Stil beibehalten: Nymphensittich mit Brille, Blau/Koralle/Gelb, helles und
   dunkles Design, große Tippflächen.
 - Vor dem Abschluss den ganzen Ablauf in Handygröße testen (alle drei
