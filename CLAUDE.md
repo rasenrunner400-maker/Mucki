@@ -1,0 +1,93 @@
+# Mucki – Beleg-App für Mandanten
+
+## Was die App macht
+
+Mucki ist eine kleine Handy-Web-App für die Mandanten einer Steuerkanzlei.
+Der Mandant fotografiert einen Beleg, macht zwei Angaben dazu und sendet ihn als
+PDF an die Invoice-Fetcher-Adresse. Von dort kommt er in die Kanzlei.
+
+Live: https://rasenrunner400-maker.github.io/Mucki/ (GitHub Pages)
+
+## Oberstes Gebot: sehr einfach bleiben
+
+Die Nutzer sind Mandanten, keine Buchhalter und oft nicht technikaffin. Sie
+bedienen die App nebenbei am Handy, ohne Einweisung. Für jede Änderung gilt:
+
+- **Drei Schritte, ein Bildschirm, ein Senden-Knopf.** Keine Menüs, keine
+  Anmeldung, keine zusätzlichen Seiten.
+- **Tippen statt schreiben.** Große Auswahlknöpfe statt Textfeldern. Was die
+  Kanzlei wissen muss (z. B. Teilnehmer einer Bewirtung), notiert der Mandant
+  auf dem Beleg selbst, nicht in der App.
+- **Neue Pflichtangaben nur auf ausdrücklichen Wunsch.** Nachfragen erscheinen
+  nur dann, wenn sie zur gewählten Belegart gehören.
+- **Einfache, freundliche Sprache.** Deutsch, Sie-Form, kurze Sätze, keine
+  Fach- oder Technikbegriffe. Paragrafen nur ergänzend in Hinweisen.
+- **Immer klar sagen, was als Nächstes zu tun ist**, auch bei Fehlern.
+- Würde ein Wunsch die App spürbar komplizierter machen: darauf hinweisen und
+  eine einfachere Lösung vorschlagen.
+
+## Ablauf
+
+1. **Beleg fotografieren:** Kamera oder Galerie, mehrere Fotos möglich.
+2. **Was für ein Beleg?**
+   - *Normaler Beleg:* keine Nachfrage.
+   - *Bewirtung:* „Ist der Bewirtungsbeleg ausgefüllt?“ Bei „Nein“ kommt ein
+     Warnhinweis, und Senden ist gesperrt.
+   - *Geschenk:* Empfänger Kunde/Geschäftspartner (Hinweis auf 50-€-Grenze und
+     Namen auf dem Beleg) oder Mitarbeiter (Hinweis auf Lohnsteuerprüfung).
+3. **Wie wurde bezahlt?** Bar, EC-Karte oder Kreditkarte.
+4. **Prüffenster „Alles bereit?“:** Vorschau und Checkliste. Fehlende Angaben
+   sperren das Senden; dunkle oder unscharfe Fotos geben nur eine Warnung.
+5. **Senden:** Die App kopiert die Empfänger-Adresse und öffnet den
+   Teilen-Dialog des Handys. Der Mandant wählt Gmail, fügt die Adresse ein und
+   sendet. Ersatzweise gibt es PDF-Download und `mailto:`-Link.
+
+Das PDF ist immer **eine A4-Seite** mit allen Fotos, Kopfzeile und rotem Stempel
+der Zahlungsart, bei Bewirtung und Geschenk zusätzlich mit Angaben am Seitenende.
+Dateiname: `Belegart_JJJJ-MM-TT_Zahlungsart.pdf` (Datum = Erfassungstag).
+
+## Technik
+
+- Alles steht in `index.html`: HTML, CSS und JavaScript ohne Framework, ohne
+  Bibliotheken und ohne Build-Schritt. Das soll so bleiben.
+- `manifest.webmanifest` und `icon-*.png`: für „Zum Startbildschirm hinzufügen“.
+  Es gibt keinen Service Worker, also keinen Offline-Betrieb.
+- Einzige externe Quelle sind die Google Fonts. Fotos und PDF entstehen im
+  Browser; hochgeladen wird nichts, solange `SEND_URL` leer ist.
+- Die Zeilen 6, 7, 159 und 162 enthalten sehr lange Base64-Bilder. Beim Lesen
+  Zeilen kürzen, z. B. `cut -c1-300 index.html`.
+
+Wichtige Stellen im Skript:
+
+| Stelle | Aufgabe |
+|---|---|
+| `DEFAULT_ADDR`, `addr()` | Empfänger-Adresse |
+| `SEND_URL`, `sendDirect()` | Direktversand über Google Apps Script, derzeit aus (leer) |
+| `st` | Zustand des aktuellen Belegs |
+| `toJpeg()`, `quality()` | Foto verkleinern, Helligkeit und Schärfe prüfen |
+| `EXTRA`, `need()`, `missing()` | Nachfragen je Belegart und Pflichtangaben |
+| `update()` | Fortschritt, Hinweistext, Senden-Knopf |
+| `checks()`, `openReview()` | Prüffenster |
+| `makePdf()` | PDF, von Hand erzeugt |
+| `preview()` | Vorschau, eigener Code |
+
+**Empfänger-Adresse je Mandant:** Reihenfolge ist Link-Parameter `?an=…` (wird in
+`localStorage` unter `ifAddr` gespeichert), gespeicherte Adresse, `DEFAULT_ADDR`.
+Ändern geht auch über das Zahnrad. Das Prüffenster lässt nur Adressen mit
+`@invoicefetcher.email` zu.
+
+## Beim Ändern beachten
+
+- `makePdf()` und `preview()` bauen dasselbe Layout getrennt nach: immer beide
+  anpassen.
+- Eine neue Beleg- oder Zahlungsart betrifft mehrere Stellen: Knöpfe, `EXTRA`,
+  `need()`/`missing()`, `update()`, `checks()`, `infoLines()` und ggf. das
+  Zurücksetzen bei `$('next')`.
+- Steuerliche Hinweise (Paragrafen, 50-€-Grenze) nur nach Vorgabe der Kanzlei
+  ändern, nicht eigenmächtig umformulieren.
+- Stil beibehalten: Nymphensittich mit Brille, Blau/Koralle/Gelb, helles und
+  dunkles Design, große Tippflächen.
+- Vor dem Abschluss den ganzen Ablauf in Handygröße testen (alle drei
+  Belegarten, hell und dunkel) und ein erzeugtes PDF ansehen.
+- Das Repository wird veröffentlicht: keine Mandantendaten, Passwörter oder
+  Schlüssel hineinschreiben, auch nicht in diese Datei.
