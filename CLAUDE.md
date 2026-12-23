@@ -52,6 +52,8 @@ Dateiname: `Belegart_JJJJ-MM-TT_Zahlungsart.pdf` (Datum = Erfassungstag).
   Bibliotheken und ohne Build-Schritt. Das soll so bleiben.
 - `manifest.webmanifest` und `icon-*.png`: für „Zum Startbildschirm hinzufügen“.
   Es gibt keinen Service Worker, also keinen Offline-Betrieb.
+- Mucki gibt es mehrfach: als SVG im Kopf der App, in den drei `icon-*.png` und
+  als Base64-Bild in den Zeilen 6 und 7. Änderungen an der Figur überall nachziehen.
 - Einzige externe Quelle sind die Google Fonts. Fotos und PDF entstehen im
   Browser; hochgeladen wird nichts, solange `SEND_URL` leer ist.
 - Die Zeilen 6, 7, 159 und 162 enthalten sehr lange Base64-Bilder. Beim Lesen
