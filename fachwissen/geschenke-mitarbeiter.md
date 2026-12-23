@@ -22,6 +22,8 @@
 
 - Name des Mitarbeiters und Anlass
 
+Die Grenzen werden dem Mandanten nur genannt (Vorgabe der Kanzlei).
+
 ## Fundstellen
 
 - § 8 Abs. 2 Satz 11, § 37b EStG; R 19.6 LStR

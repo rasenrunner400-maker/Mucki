@@ -15,6 +15,8 @@
 - Konkreter Anlass (nicht nur „Geschäftsessen“)
 - Höhe der Aufwendungen
 - Unterschrift
+- Trinkgeld: Notiz auf der Rechnung genügt (Vorgabe der Kanzlei)
+- Original aufheben, gilt für sämtliche Belege (Vorgabe der Kanzlei)
 
 Bei Bewirtung in einer Gaststätte genügen Anlass und Teilnehmer; die Rechnung
 ist beizufügen.
@@ -35,5 +37,4 @@ ist beizufügen.
 ## Noch zu klären
 
 - [ ] Aktenzeichen und genaue Anforderungen am Volltext des BMF-Schreibens prüfen
-- [ ] Anforderungen an elektronische Rechnung und digitalen Eigenbeleg:
-      Genügt das Foto des handschriftlich ergänzten Belegs aus der App?
+- [ ] Anforderungen an elektronische Rechnung und digitalen Eigenbeleg

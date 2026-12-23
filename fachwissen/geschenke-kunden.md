@@ -6,6 +6,8 @@
 
 - Abziehbar nur bis 50 € pro Empfänger und Wirtschaftsjahr
   (§ 4 Abs. 5 Satz 1 Nr. 1 EStG; bis 2023: 35 €).
+- Mit Vorsteuerabzug sind die 50 € ein Nettobetrag, ohne Vorsteuerabzug ein
+  Bruttobetrag (Vorgabe der Kanzlei).
 - Freigrenze: Wird sie überschritten, entfällt der Abzug ganz.
 - Alle Geschenke an dieselbe Person im Jahr werden zusammengerechnet.
 - Über der Grenze entfällt auch der Vorsteuerabzug (§ 15 Abs. 1a UStG).
@@ -30,6 +32,4 @@ das, entfällt der Abzug auch unter 50 €.
 
 ## Noch zu klären
 
-- [ ] 50 € netto oder brutto: nach Vorsteuerabzugsberechtigung unterscheiden
-      (Quellen im Netz sind uneinheitlich)
 - [ ] Aufzeichnungspflicht bei Streuwerbeartikeln
