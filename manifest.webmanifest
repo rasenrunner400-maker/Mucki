@@ -1,6 +1,6 @@
 {
- "name": "Beleg senden – Steuerberatung Zender",
- "short_name": "Beleg senden",
+ "name": "Mucki – Belege senden",
+ "short_name": "Mucki",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
