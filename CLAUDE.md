@@ -28,7 +28,9 @@ bedienen die App nebenbei am Handy, ohne Einweisung. Für jede Änderung gilt:
 
 ## Ablauf
 
-1. **Beleg fotografieren:** Kamera oder Galerie, mehrere Fotos möglich.
+1. **Beleg fotografieren:** Kamera oder Galerie, mehrere Fotos möglich. Nach jedem
+   Foto kommt das Fenster „Passt das Foto?“ mit gestricheltem Rahmen zum
+   Zuschneiden und Knopf „Drehen“. Antippen des Fotos öffnet es erneut.
 2. **Was für ein Beleg?**
    - *Normaler Beleg:* keine Nachfrage.
    - *Bewirtung:* „Ist der Bewirtungsbeleg ausgefüllt?“ Bei „Nein“ kommt ein
@@ -68,7 +70,8 @@ Wichtige Stellen im Skript:
 | `addr()`, `setAddr()`, `openAddr()` | Empfänger-Adresse und Eingabefenster |
 | `SEND_URL`, `sendDirect()` | Direktversand über Google Apps Script, derzeit aus (leer) |
 | `st` | Zustand des aktuellen Belegs |
-| `toJpeg()`, `quality()` | Foto verkleinern, Helligkeit und Schärfe prüfen |
+| `loadPhoto()`, `editPhoto()` | Foto laden (EXIF-Drehung), drehen und zuschneiden |
+| `toJpeg()`, `quality()` | Ausschnitt verkleinern, Helligkeit und Schärfe prüfen |
 | `EXTRA`, `need()`, `missing()` | Nachfragen je Belegart und Pflichtangaben |
 | `update()` | Fortschritt, Hinweistext, Senden-Knopf |
 | `checks()`, `openReview()` | Prüffenster |
