@@ -211,6 +211,7 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 150px;display:grid;gap:14px
 .box p{margin:0 0 14px;color:var(--mute)}
 .addr{display:flex;gap:8px;align-items:center;background:var(--soft);border-radius:14px;padding:12px 14px;font-weight:600;word-break:break-all}
 .box input{width:100%;font:inherit;font-size:16px;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.box .adderr{color:light-dark(#a42a20,#ffb3ba);font-weight:700;margin:8px 0 0}
 .row{display:flex;gap:10px;margin-top:18px}
 .row button{flex:1;min-height:56px;border-radius:16px;font-weight:600}
 .pri{background:var(--btn);color:var(--btnink)}
@@ -226,9 +227,10 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 150px;display:grid;gap:14px
 
 <div class="sheet" id="setSheet" role="dialog" aria-modal="true" aria-labelledby="setT">
   <div class="box">
-    <h2 id="setT">Einstellungen</h2>
-    <p>Ihre persönliche Invoice-Fetcher-Adresse:</p>
-    <input id="addrIn" type="email" autocomplete="off" inputmode="email">
+    <h2 id="setT">Ihre Beleg-Adresse</h2>
+    <p id="setP"></p>
+    <input id="addrIn" type="email" autocomplete="off" autocapitalize="none" inputmode="email" placeholder="name@invoicefetcher.email" aria-labelledby="setT" aria-describedby="setP setErr">
+    <p class="adderr" id="setErr" role="alert"></p>
     <div class="row"><button class="sec" id="setX">Abbrechen</button><button class="pri" id="setOk">Speichern</button></div>
   </div>
 </div>
@@ -276,7 +278,6 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 150px;display:grid;gap:14px
 
 <script>
 {
-const DEFAULT_ADDR = 'jz1@invoicefetcher.email';
 /* Versanddienst (Google Apps Script). Leer = Versand über das Mail-Programm */
 const SEND_URL = '';
 const $ = id => document.getElementById(id);
@@ -286,9 +287,20 @@ const store = {
   get(k){ try { return localStorage.getItem(k) } catch(e){ return null } },
   set(k,v){ try { localStorage.setItem(k,v) } catch(e){} }
 };
-const urlAddr = new URLSearchParams(location.search).get('an');
-if (urlAddr) store.set('ifAddr', urlAddr);
-const addr = () => store.get('ifAddr') || DEFAULT_ADDR;
+/* Jeder Mandant hat eine eigene Adresse. Bewusst keine Standardadresse: sonst landen Belege beim falschen Mandanten. */
+const okAddr = a => /^[^@\s]+@invoicefetcher\.email$/i.test(a || '');
+let curAddr = store.get('ifAddr') || '';
+const addr = () => okAddr(curAddr) ? curAddr : '';
+const setAddr = a => { curAddr = a; store.set('ifAddr', a); };
+/* Adresse in der Browser-Adresszeile halten: so bleibt sie beim Hinzufügen zum Startbildschirm erhalten */
+const addrToUrl = () => {
+  if (!addr() || matchMedia('(display-mode: standalone)').matches || navigator.standalone) return;
+  try { history.replaceState(null, '', '?an=' + encodeURIComponent(addr())); store.set('ifLink', addr()); } catch(e){}
+};
+/* Nur ein neuer Link ändert die Adresse. Sonst würde das Startbildschirm-Symbol eine Änderung über das Zahnrad zurücksetzen. */
+const urlAddr = (new URLSearchParams(location.search).get('an') || '').trim();
+if (okAddr(urlAddr) && (urlAddr !== store.get('ifLink') || !addr())){ setAddr(urlAddr); store.set('ifLink', urlAddr); }
+addrToUrl();
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -534,8 +546,8 @@ function checks(){
   else if (st.kind === 'Geschenk') add(st.ex.empf ? 'ok' : 'no', st.ex.empf ? `Geschenk an: ${st.ex.empf}` : 'Empfänger fehlt',
     st.ex.empf === 'Mitarbeiter' ? 'Die Kanzlei prüft die lohnsteuerliche Behandlung.' : st.ex.empf ? 'Name des Empfängers auf dem Beleg? Max. 50 € pro Empfänger und Jahr (§ 4 Abs. 5 Satz 1 Nr. 1 und Abs. 7 EStG).' : 'Kunde / Geschäftspartner oder Mitarbeiter wählen.');
   add(st.pay ? 'ok' : 'no', st.pay ? `Zahlungsart: ${st.pay}` : 'Zahlungsart fehlt', st.pay ? 'Steht als roter Stempel auf dem Beleg.' : 'Bar, EC-Karte oder Kreditkarte wählen.');
-  const a = addr(), okA = /^[^@\s]+@invoicefetcher\.email$/i.test(a);
-  add(okA ? 'ok' : 'no', okA ? 'Empfänger: Invoice Fetcher' : 'Invoice-Fetcher-Adresse fehlt', okA ? a : 'Bitte über das Zahnrad die Adresse eintragen.');
+  const a = addr();
+  add(a ? 'ok' : 'no', a ? 'Empfänger: Invoice Fetcher' : 'Ihre Beleg-Adresse fehlt', a || 'Sie haben die Adresse von Ihrer Kanzlei bekommen.');
   return L;
 }
 function preview(){
@@ -568,7 +580,9 @@ function openReview(){
 $('revBack').addEventListener('click', () => $('revSheet').classList.remove('open'));
 $('revGo').addEventListener('click', () => {
   $('revSheet').classList.remove('open');
-  if ($('revGo').dataset.bad) markMissing(); else doSend();
+  if (!$('revGo').dataset.bad) doSend();
+  else if (st.pages.length && st.kind && st.pay && !missing().length) openAddr(true); /* nur die Adresse fehlt */
+  else markMissing();
 });
 $('send').addEventListener('click', openReview);
 function doSend(){
@@ -637,15 +651,23 @@ function confetti(){
   c.classList.remove('go'); void c.offsetWidth; c.classList.add('go');
 }
 /* ---------- Einstellungen ---------- */
-$('gear').addEventListener('click', () => { $('addrIn').value = addr(); $('setSheet').classList.add('open'); });
+let toReview = false;
+function openAddr(back){
+  toReview = !!back;
+  $('addrIn').value = addr(); $('addrIn').style.borderColor = ''; $('setErr').textContent = '';
+  $('setP').textContent = addr() ? 'An diese Adresse gehen Ihre Belege.' : 'Bitte einmal eintragen. Sie haben die Adresse von Ihrer Kanzlei bekommen.';
+  $('setSheet').classList.add('open');
+}
+$('gear').addEventListener('click', () => openAddr());
 $('setX').addEventListener('click', () => $('setSheet').classList.remove('open'));
 $('setOk').addEventListener('click', () => {
   const v = $('addrIn').value.trim();
-  if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){ store.set('ifAddr', v); $('setSheet').classList.remove('open'); }
-  else $('addrIn').style.borderColor = '#c1121f';
+  if (okAddr(v)){ setAddr(v); addrToUrl(); $('setSheet').classList.remove('open'); if (toReview) openReview(); }
+  else { $('addrIn').style.borderColor = '#c1121f'; $('setErr').textContent = 'Bitte prüfen: Die Adresse endet auf @invoicefetcher.email.'; }
 });
 
 renderPhotos();
+if (!addr()) openAddr();
 }
 </script>
 </body>

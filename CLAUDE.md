@@ -61,7 +61,7 @@ Wichtige Stellen im Skript:
 
 | Stelle | Aufgabe |
 |---|---|
-| `DEFAULT_ADDR`, `addr()` | Empfänger-Adresse |
+| `addr()`, `setAddr()`, `openAddr()` | Empfänger-Adresse und Eingabefenster |
 | `SEND_URL`, `sendDirect()` | Direktversand über Google Apps Script, derzeit aus (leer) |
 | `st` | Zustand des aktuellen Belegs |
 | `toJpeg()`, `quality()` | Foto verkleinern, Helligkeit und Schärfe prüfen |
@@ -71,10 +71,16 @@ Wichtige Stellen im Skript:
 | `makePdf()` | PDF, von Hand erzeugt |
 | `preview()` | Vorschau, eigener Code |
 
-**Empfänger-Adresse je Mandant:** Reihenfolge ist Link-Parameter `?an=…` (wird in
-`localStorage` unter `ifAddr` gespeichert), gespeicherte Adresse, `DEFAULT_ADDR`.
-Ändern geht auch über das Zahnrad. Das Prüffenster lässt nur Adressen mit
-`@invoicefetcher.email` zu.
+**Empfänger-Adresse:** Jeder Mandant hat eine eigene Adresse
+(`…@invoicefetcher.email`). Es gibt bewusst **keine Standardadresse**, damit kein
+Beleg beim falschen Mandanten landet. Ohne Adresse fragt die App beim Start
+danach und sperrt das Senden.
+
+- Die Kanzlei verschickt persönliche Links: `…/Mucki/?an=name@invoicefetcher.email`.
+  Alternativ trägt der Mandant die Adresse ein (Zahnrad).
+- Gespeichert wird in `localStorage` (`ifAddr`; `ifLink` = zuletzt übernommener Link).
+- `manifest.webmanifest` hat absichtlich kein `start_url`: So übernimmt das
+  Startbildschirm-Symbol den Link samt `?an=…`. Nicht wieder eintragen.
 
 ## Beim Ändern beachten
 
