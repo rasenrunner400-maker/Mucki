@@ -30,7 +30,9 @@ bedienen die App nebenbei am Handy, ohne Einweisung. Für jede Änderung gilt:
 
 1. **Beleg fotografieren:** Kamera oder Galerie, mehrere Fotos möglich. Nach jedem
    Foto kommt das Fenster „Passt das Foto?“ mit gestricheltem Rahmen zum
-   Zuschneiden und Knopf „Drehen“. Antippen des Fotos öffnet es erneut.
+   Zuschneiden und Knopf „Drehen“. Mucki sucht den Beleg selbst, legt den Rahmen an
+   seine vier Ecken und stellt ihn gerade, damit kein Tisch zu sehen ist. Wird er nicht
+   sicher erkannt (z. B. weißer Tisch), bleibt das ganze Foto. Der Beleg selbst wird nie retuschiert. Antippen des Fotos öffnet es erneut.
 2. **Was für ein Beleg?**
    - *Rechnung und Quittung* (im Code `Normal`): keine Nachfrage. Nicht wieder
      „Normaler Beleg“ nennen.
@@ -85,7 +87,8 @@ Wichtige Stellen im Skript:
 | `SEND_URL`, `sendDirect()` | Direktversand über Google Apps Script, derzeit aus (leer) |
 | `st` | Zustand des aktuellen Belegs |
 | `loadPhoto()`, `editPhoto()` | Foto laden (EXIF-Drehung), drehen und zuschneiden |
-| `toJpeg()`, `quality()` | Ausschnitt verkleinern, Helligkeit und Schärfe prüfen |
+| `findPaper()` | Beleg im Foto suchen (vier Ecken), im Zweifel `null` |
+| `toJpeg()`, `straighten()`, `quality()` | Ausschnitt gerade stellen und verkleinern, Helligkeit und Schärfe prüfen |
 | `EXTRA`, `need()`, `missing()` | Nachfragen je Belegart und Pflichtangaben |
 | `update()` | Fortschritt, Hinweistext, Senden-Knopf |
 | `checks()`, `openReview()` | Prüffenster |
