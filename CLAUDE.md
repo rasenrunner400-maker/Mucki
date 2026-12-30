@@ -88,7 +88,7 @@ Wichtige Stellen im Skript:
 | `SEND_URL`, `sendDirect()` | Direktversand über den Versanddienst (`versand/ionos/`); leer = nur E-Mail-Weg. Beim Testen abfangen, sonst gehen echte E-Mails raus |
 | `st` | Zustand des aktuellen Belegs |
 | `loadPhoto()`, `editPhoto()` | Foto laden (EXIF-Drehung), drehen und zuschneiden |
-| `findPaper()` | Beleg im Foto suchen (vier Ecken), im Zweifel `null` |
+| `findPaper()`, `findEdges()` | Beleg im Foto suchen (vier Ecken), im Zweifel `null`; `findEdges()` = zweiter Weg bei Lampenlicht und Schatten. Nie etwas vom Beleg abschneiden, lieber das ganze Foto |
 | `toJpeg()`, `straighten()`, `quality()` | Ausschnitt gerade stellen und verkleinern, Helligkeit und Schärfe prüfen |
 | `EXTRA`, `need()`, `missing()` | Nachfragen je Belegart und Pflichtangaben |
 | `update()` | Fortschritt, Hinweistext, Senden-Knopf |
