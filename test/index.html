@@ -399,6 +399,40 @@ function straighten(src, q, g, w, h){
   }
   g.putImageData(out, 0, 0);
 }
+/* Zweiter Weg, wenn Lampenlicht oder Schatten den Tisch stellenweise so hell wie den Beleg macht:
+   F = Farblosigkeit (w × h). Sucht links, rechts, oben und unten je eine lange Kante, an der es zum Beleg hin farbloser wird. */
+function findEdges(F, w, h){
+  const V = (x, y) => F[Math.round(y)*w + Math.round(x)];
+  /* Sprung an der Kante; swap = waagerechte Kante, s = Richtung zum Beleg */
+  const jump = (u, v, swap, s) => { const n = swap ? h : w; if (u < 3 || u > n-4) return null; return swap ? V(v, u+3*s) - V(v, u-3*s) : V(u+3*s, v) - V(u-3*s, v); };
+  const score = (a, b, swap, s, v0, v1) => { let z = 0, n = 0; for (let v = v0; v <= v1; v += 3){ const j = jump(a + b*(v-(v0+v1)/2), v, swap, s); n++; if (j !== null) z += Math.max(-1, Math.min(1, j / 14)); } return n ? z/n : 0; };
+  const line = (swap, s, v0, v1, u0, u1) => { let m = null; for (let b = -.36; b <= .361; b += .03) for (let a = u0; a <= u1; a += 2){ const z = score(a, b, swap, s, v0, v1); if (!m || z > m.z) m = { a, b, z }; }
+    if (!m) return null; const c = { ...m }; for (let b = c.b-.03; b <= c.b+.031; b += .01) for (let a = c.a-2; a <= c.a+2; a++){ const z = score(a, b, swap, s, v0, v1); if (z > m.z) m = { a, b, z }; }
+    return { ...m, m: (v0+v1)/2, at: v => m.a + m.b*(v-(v0+v1)/2) }; };
+  const share = (l, swap, s, v0, v1) => { let g = 0, bad = 0, n = 0; for (let v = v0; v <= v1; v += 2){ const j = jump(l.at(v), v, swap, s); if (j === null) continue; n++; if (j > 7) g++; if (j < -7) bad++; } return n < 4 ? { g: 0, bad: 0, n } : { g: g/n, bad: bad/n, n }; };
+  let y0 = 0, y1 = h-1, L, R, O, U;
+  for (let k = 0; k < 3; k++){
+    L = line(false, 1, y0, y1, 3, w*.7); R = line(false, -1, y0, y1, w*.3, w-4); if (!L || !R) return null;
+    const x0 = Math.max(0, Math.min(L.at(y0), L.at(y1))) + 8, x1 = Math.min(w-1, Math.max(R.at(y0), R.at(y1))) - 8; if (x1 - x0 < w*.2) return null;
+    O = line(true, 1, x0, x1, 3, h*.6); U = line(true, -1, x0, x1, h*.4, h-4);
+    if (O && (O.z < .5)) O = null; if (U && (U.z < .5)) U = null;
+    const n0 = O ? Math.max(0, Math.round(O.a)+4) : 0, n1 = U ? Math.min(h-1, Math.round(U.a)-4) : h-1; if (n1 - n0 < h*.25) return null;
+    y0 = n0; y1 = n1;
+  }
+  /* jede Kante überwiegend deutlich, nirgends umgekehrt */
+  const x0 = L.at((y0+y1)/2) + 6, x1 = R.at((y0+y1)/2) - 6; if (x1 - x0 < w*.2) return null;
+  for (const [l, sw, s, a, b] of [[L, false, 1, y0, y1], [R, false, -1, y0, y1], [O, true, 1, x0, x1], [U, true, -1, x0, x1]]) if (l){ const q = share(l, sw, s, a, b); if (q.g < .6 || q.bad > .08) return null; }
+  /* geht der Beleg über die gefundene Ober- oder Unterkante hinaus (z. B. farbiger Balken), lieber nichts abschneiden */
+  for (const [a, b, e] of [[0, y0-10, O], [y1+10, h-1, U]]) if (e && b - a > 12) for (const [l, s] of [[L, 1], [R, -1]]) if (share(l, false, s, a, b).g > .4) return null;
+  /* innen gleichmäßig farblos */
+  const I = []; for (let y = y0+4; y < y1-4; y += 4) for (let x = L.at(y)+5; x < R.at(y)-5; x += 4) if (x >= 0 && x < w) I.push(V(x, y)); I.sort((a, b) => a-b);
+  if (I.length < 50 || I[I.length >> 1] - I[I.length*.08 | 0] > 22) return null;
+  /* gewellte Kante: Linie nach außen schieben, damit nichts vom Beleg fehlt */
+  const wide = (l, sw, s, v0, v1) => { const D = []; for (let v = v0; v <= v1; v += 2){ let m = null; for (let d = -9; d <= 5; d++){ const j = jump(l.at(v) + d*s, v, sw, s); if (j !== null && j > 10 && (!m || j > m.j)) m = { j, d }; } if (m) D.push(m.d); } D.sort((a, b) => a-b); if (D.length) l.a += Math.min(0, D[D.length*.06 | 0]) * s; };
+  wide(L, false, 1, y0, y1); wide(R, false, -1, y0, y1); if (O) wide(O, true, 1, x0, x1); if (U) wide(U, true, -1, x0, x1);
+  const cut = (l, e, y) => { if (!e) return [l.a + l.b*(y-l.m), y]; const k = l.b*e.b, Y = (e.a + e.b*(l.a - l.b*l.m - e.m)) / (1-k); return [l.a + l.b*(Y-l.m), Y]; };
+  return [cut(L, O, 0), cut(R, O, 0), cut(R, U, h), cut(L, U, h)].map(p => [Math.min(w, Math.max(0, p[0])), Math.min(h, Math.max(0, p[1]))]);
+}
 /* Beleg im Foto suchen: helles, farbarmes Papier vor dunklerem oder farbigem Hintergrund.
    Liefert die vier Ecken oder null, wenn nichts sicher erkannt wird (dann bleibt das ganze Foto). */
 function findPaper(src){
@@ -417,7 +451,8 @@ function findPaper(src){
       for (let k = -R; k <= R; k++){ const X = x+k*dx, Y = y+k*dy; if (X >= 0 && Y >= 0 && X < w && Y < h) v = f(v, A[Y*w+X]); } B[y*w+x] = v; } A = B; } return A; };
   const area = P => Math.abs(P.reduce((a, p, i) => { const n = P[(i+1) % P.length]; return a + p[0]*n[1] - n[0]*p[1]; }, 0)) / 2;
   let best = null;
-  for (const F0 of [F1, F2]) for (let T = 70, F = morph(morph(F0, Math.max), Math.min); T <= 240; T += 10){
+  const G1 = morph(morph(F1, Math.max), Math.min), G2 = morph(morph(F2, Math.max), Math.min);
+  for (const F of [G1, G2]) for (let T = 70; T <= 240; T += 10){
     /* größte zusammenhängende helle Fläche */
     const L = new Int32Array(N), stack = new Int32Array(N); let id = 0, big = 0, bn = 0;
     for (let i = 0; i < N; i++) if (!L[i] && F[i] >= T){
@@ -457,23 +492,33 @@ function findPaper(src){
     if (H.some((p, i) => { const a = H[(i+3)%4], b = H[(i+1)%4], ux = a[0]-p[0], uy = a[1]-p[1], vx = b[0]-p[0], vy = b[1]-p[1]; return Math.abs((ux*vx+uy*vy) / (Math.hypot(ux,uy)*Math.hypot(vx,vy) || 1)) > .5; })) continue;
     /* jede Seite braucht einen deutlichen Hell-Dunkel-Übergang (außer am Bildrand) */
     const mx = H.reduce((a, p) => a + p[0]/4, 0), my = H.reduce((a, p) => a + p[1]/4, 0);
-    let sides = 0, weak = 255;
+    let sides = 0, weak = 255; const C = [];
     const clear = H.every((p, i) => {
       const q = H[(i+1)%4], l = Math.hypot(q[0]-p[0], q[1]-p[1]) || 1; let nx = (q[1]-p[1])/l, ny = (p[0]-q[0])/l; if ((mx-p[0])*nx + (my-p[1])*ny < 0){ nx = -nx; ny = -ny; }
-      let good = 0; const K = [];
+      let good = 0; const K = [], K2 = [];
       for (let t = .06; t < .95; t += .04){
         const x = p[0]+(q[0]-p[0])*t, y = p[1]+(q[1]-p[1])*t, ox = Math.round(x-nx*6), oy = Math.round(y-ny*6), ix = Math.round(x+nx*6), iy = Math.round(y+ny*6);
         if (ox < 0 || oy < 0 || ox >= w || oy >= h || ix < 0 || iy < 0 || ix >= w || iy >= h) continue;
-        const k = F[iy*w+ix] - F[oy*w+ox]; K.push(k); if (k > 18) good++;
+        const k = F[iy*w+ix] - F[oy*w+ox]; K.push(k); K2.push(G2[iy*w+ix] - G2[oy*w+ox]); if (k > 18) good++;
       }
       if (K.length < 5) return true;
+      C.push(K2.sort((a, b) => a - b)[K2.length >> 1]);
       sides++; weak = Math.min(weak, K.sort((a, b) => a - b)[K.length >> 1]);
       return good / K.length > .7;
     });
+    /* Schattenkante mitten auf dem Beleg: heller wird es dort, aber nicht farbloser wie an den anderen Seiten */
+    if (Math.max(...C) > 24 && Math.min(...C) < 8) continue;
+    /* laufen beide Nachbarkanten hinter einer Seite weiter, endet der Beleg dort nicht (z. B. Schatten auf grauem Tisch) */
+    const runs = (p, q) => { /* Kante p→q, verlängert über q hinaus */
+      const l = Math.hypot(q[0]-p[0], q[1]-p[1]) || 1, dx = (q[0]-p[0])/l, dy = (q[1]-p[1])/l; let nx = dy, ny = -dx; if ((mx-p[0])*nx + (my-p[1])*ny < 0){ nx = -nx; ny = -ny; }
+      let n = 0, g = 0; for (let t = 7; t < 34; t += 2){ const x = q[0]+dx*t, y = q[1]+dy*t, ox = Math.round(x-nx*6), oy = Math.round(y-ny*6), ix = Math.round(x+nx*6), iy = Math.round(y+ny*6);
+        if (ox < 0 || oy < 0 || ox >= w || oy >= h || ix < 0 || iy < 0 || ix >= w || iy >= h) break; n++; if (G1[iy*w+ix] - G1[oy*w+ox] > 10 && G1[iy*w+ix] > G1[oy*w+ox]*1.15) g++; }
+      return n > 3 && g / n > .7; };
+    if (H.some((p, i) => runs(H[(i+3)%4], p) && runs(H[(i+2)%4], H[(i+1)%4]))) continue;
     const v = weak * Math.sqrt(A);
     if (clear && sides > 1 && (!best || v > best.v)) best = { v, H };
   }
-  if (!best) return null;
+  if (!best){ const H = findEdges(G2, w, h); if (!H) return null; best = { H }; }
   /* etwas größer, damit am Rand keine Schrift fehlt; Reihenfolge ab links oben im Uhrzeigersinn */
   const H = best.H, mx = H.reduce((a, p) => a + p[0]/4, 0), my = H.reduce((a, p) => a + p[1]/4, 0);
   const P = H.map(p => [Math.min(1, Math.max(0, (mx + (p[0]-mx)*1.012) / w)), Math.min(1, Math.max(0, (my + (p[1]-my)*1.012) / h))]);
