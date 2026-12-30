@@ -49,6 +49,9 @@ bedienen die App nebenbei am Handy, ohne Einweisung. Für jede Änderung gilt:
 5. **Senden:** Die App kopiert die Empfänger-Adresse und öffnet den
    Teilen-Dialog des Handys. Der Mandant wählt Gmail, fügt die Adresse ein und
    sendet. Ersatzweise gibt es PDF-Download und `mailto:`-Link.
+   Ist der Versanddienst eingerichtet (`SEND_URL`, siehe `versand/README.md`),
+   entfällt das alles: Ein Tipp auf „Beleg senden“ genügt. Das Prüffenster kommt dann
+   nur noch, wenn etwas fehlt oder auffällt; bei Störung greift der E-Mail-Weg.
    Danach steht dort in Rot „Bitte den Originalbeleg aufheben!“ (gilt für alle
    Belege); der Hinweis blinkt sechsmal, bei der Rückkehr aus Gmail
    erneut, und bleibt dann stehen.
