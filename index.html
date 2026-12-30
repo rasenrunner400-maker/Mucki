@@ -71,6 +71,7 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 150px;display:grid;gap:14px
 .pay button{--c:#1f3fbf;--t:#dfe5fb;position:relative;min-height:104px;border-radius:18px;background:var(--t);color:#1b1a36;border:2px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:15px;line-height:1.2;text-align:center;padding:10px 6px;transition:transform .1s,background .2s}
 .pay button:nth-child(2){--c:#ffa896;--t:#ffebe6}.pay button:nth-child(3){--c:#e0a20d;--t:#fff0c8}
 .pay button svg{width:32px;height:32px;color:var(--c)}.pay button:nth-child(2) svg{color:#d9775f}
+#kind button:nth-child(2){--c:#a3dbb3;--t:#e4f5e9}#kind button:nth-child(2)[aria-pressed=false] svg{color:#2f8a55}
 .pay button[aria-pressed=true]{background:var(--c);color:#fff;box-shadow:0 8px 16px -8px var(--c)}
 .pay button[aria-pressed=true] svg{color:#fff}
 .pay button:nth-child(n+2)[aria-pressed=true],.pay button:nth-child(n+2)[aria-pressed=true] svg{color:#1b1a36}
@@ -90,8 +91,8 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 150px;display:grid;gap:14px
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px;background:var(--soft);padding:4px;border-radius:14px}
 .seg button{min-height:48px;border-radius:11px;font-weight:800;font-size:15px;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0002}
-/* Rot nur für Warnungen und Pflichtangaben, deshalb hier sanftes Koralle */
-.Bewirtung{--c:#ffa896;--ct:#1b1a36;--ft:light-dark(#fff1ed,#3f2b38);--fl:light-dark(#f5c4b8,#80595f)}
+/* Rot nur für Warnungen und Pflichtangaben, deshalb hier zartes Grün */
+.Bewirtung{--c:#a3dbb3;--ct:#1b1a36;--ft:light-dark(#eef9f1,#1f3a35);--fl:light-dark(#b5dfc1,#4a7a62)}
 .Geschenk{--c:#e0a20d;--ct:#1b1a36;--ft:light-dark(#fff0c8,#453a22);--fl:light-dark(#e6bd55,#8a7130)}
 #extra .fld{background:var(--ft);border:2px solid var(--fl);border-radius:18px;padding:12px}
 #extra .seg{background:none;padding:0;gap:8px;margin-top:10px}

@@ -122,7 +122,7 @@ danach und sperrt das Senden.
 - Stil beibehalten: Nymphensittich mit Brille, Blau/Koralle/Gelb, helles und
   dunkles Design, große Tippflächen.
 - Kräftiges Rot nur für Warnungen, Fehler und Pflichtangaben (Vorgabe der Kanzlei).
-  Bewirtung und EC-Karte sind deshalb sanft korallenfarben.
+  Bewirtung ist deshalb zartgrün, EC-Karte sanft korallenfarben.
 - Vor dem Abschluss den ganzen Ablauf in Handygröße testen (alle drei
   Belegarten, hell und dunkel) und ein erzeugtes PDF ansehen.
 - Das Repository wird veröffentlicht: keine Mandantendaten, Passwörter oder
