@@ -84,7 +84,7 @@ Wichtige Stellen im Skript:
 | Stelle | Aufgabe |
 |---|---|
 | `addr()`, `setAddr()`, `openAddr()` | Empfänger-Adresse und Eingabefenster |
-| `SEND_URL`, `sendDirect()` | Direktversand über Google Apps Script, derzeit aus (leer) |
+| `SEND_URL`, `sendDirect()` | Direktversand über einen Versanddienst (`versand/`), hier aus (leer); auf der Testseite an |
 | `st` | Zustand des aktuellen Belegs |
 | `loadPhoto()`, `editPhoto()` | Foto laden (EXIF-Drehung), drehen und zuschneiden |
 | `findPaper()` | Beleg im Foto suchen (vier Ecken), im Zweifel `null` |

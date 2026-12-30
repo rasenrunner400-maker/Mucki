@@ -1,6 +1,28 @@
 # Versanddienst einrichten
 
-Damit sendet Mucki Belege mit einem Tipp, ohne Gmail auf dem Handy.
+Damit sendet Mucki Belege mit einem Tipp, ohne Mail-Programm auf dem Handy.
+Es gibt zwei Fassungen; für Mandantenbelege ist der eigene Webspace vorgesehen.
+
+## Fassung 1: eigener Webspace (`ionos/index.php`)
+
+Voraussetzung: Webspace mit PHP ab 7.4 und HTTPS, z. B. IONOS Webhosting.
+
+1. Ein Postfach für den Versand anlegen, z. B. `belege@…`. Die Internetadresse muss
+   zum selben Webhosting-Vertrag gehören, sonst verschickt IONOS die E-Mail nicht.
+2. In `index.php` bei `ABSENDER` diese Adresse eintragen (nur in der hochgeladenen
+   Fassung, nicht hier im öffentlichen Repository).
+3. Auf dem Webspace einen neuen Ordner `mucki-versand` anlegen und die Datei hineinladen.
+   Vorhandene Dateien nicht verändern.
+4. `https://…/mucki-versand/` im Browser öffnen. Es muss dort stehen:
+   „Mucki-Versanddienst ist bereit.“
+5. Diese Adresse (mit dem `/` am Ende) in `index.html` bei `SEND_URL` eintragen.
+
+Der Dienst speichert keine Belege, sendet nur PDF-Dateien und nur an
+`…@invoicefetcher.email`, höchstens 300 pro Stunde. Ein Passwort ist nicht nötig.
+Vertrag zur Auftragsverarbeitung und Verschwiegenheit (§ 203 StGB) vorher klären.
+
+## Fassung 2: Google Apps Script (`Code.gs`), nur zum Testen
+
 Der Dienst läuft im Google-Konto der Kanzlei. Einmalig, am Computer:
 
 1. <https://script.google.com> öffnen und mit dem Google-Konto der Kanzlei anmelden.
@@ -17,7 +39,7 @@ Der Dienst läuft im Google-Konto der Kanzlei. Einmalig, am Computer:
 Bei Änderungen am Skript: „Bereitstellungen verwalten“ → bearbeiten → „Neue Version“.
 Sonst bleibt die alte Fassung aktiv.
 
-## Gut zu wissen
+### Gut zu wissen
 
 - Der Dienst sendet nur PDF-Dateien und nur an `…@invoicefetcher.email`.
 - Er speichert selbst nichts. Die E-Mails laufen aber über Google und das
