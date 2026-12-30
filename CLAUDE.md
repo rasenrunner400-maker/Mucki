@@ -53,8 +53,11 @@ bedienen die App nebenbei am Handy, ohne Einweisung. Für jede Änderung gilt:
    Belege); der Hinweis blinkt sechsmal, bei der Rückkehr aus Gmail
    erneut, und bleibt dann stehen.
 
-Das PDF ist immer **eine A4-Seite** mit allen Fotos, Kopfzeile und rotem Stempel
-der Zahlungsart, bei Bewirtung und Geschenk zusätzlich mit Angaben am Seitenende.
+Alle Fotos eines Belegs kommen in **ein PDF, jedes Foto auf eine eigene A4-Seite**
+(Vorgabe der Kanzlei, nie mehrere Bilder auf einer Seite). Jede Seite hat Kopfzeile
+und roten Stempel der Zahlungsart. Ab zwei Fotos steht unten auf jeder Seite ein
+blauer Balken „SEITE 1 VON 3 – es folgen noch 2 Seiten“ (`pageNote()`). Bei
+Bewirtung und Geschenk stehen die Angaben unten auf der ersten Seite.
 Dateiname: `Belegart_JJJJ-MM-TT_Zahlungsart.pdf` (Datum = Erfassungstag).
 Auf der PDF-Seite selbst steht das Erfassungsdatum nicht.
 
@@ -84,7 +87,7 @@ Wichtige Stellen im Skript:
 | `update()` | Fortschritt, Hinweistext, Senden-Knopf |
 | `checks()`, `openReview()` | Prüffenster |
 | `makePdf()` | PDF, von Hand erzeugt |
-| `preview()` | Vorschau, eigener Code |
+| `preview()` | Vorschau der ersten Seite, eigener Code |
 
 **Empfänger-Adresse:** Jeder Mandant hat eine eigene Adresse
 (`…@invoicefetcher.email`). Es gibt bewusst **keine Standardadresse**, damit kein
