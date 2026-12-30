@@ -532,7 +532,7 @@ $('extra').addEventListener('click', e => {
 /* Mitarbeiter: Vermerk „ausgefüllt“ im Prüffenster und PDF ohne Paragraf */
 const intern = () => st.ex.wer === 'Mitarbeiter';
 /* Wortlaut von der Kanzlei vorgegeben, gilt für Mitarbeiter und Kunden. Warnt nur, sperrt das Senden nicht. */
-const BW_NEIN = 'Ist der Bewirtungskostenbeleg nicht vollständig ausgefüllt, werden die Kosten nicht als Betriebsausgaben nach § 4 Abs. 5 Nr. 2 EStG vom Finanzamt anerkannt! Dies gilt für Mitarbeiter und Kunden!';
+const BW_NEIN = 'Ist der Bewirtungskostenbeleg nicht vollständig ausgefüllt, werden die Kosten nicht als Betriebsausgaben nach § 4 Abs. 5 Nr. 2 EStG vom Finanzamt anerkannt! DIES GILT FÜR MITARBEITER UND KUNDEN!';
 function bewirtungWarn(){
   const w = $('bwarn'); if (!w) return;
   const t = st.ex.bw === 'nein' ? BW_NEIN : '';
