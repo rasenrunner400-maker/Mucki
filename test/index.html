@@ -314,7 +314,7 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 150px;display:grid;gap:14px
 <script>
 {
 /* Versanddienst (Google Apps Script). Leer = Versand über das Mail-Programm */
-const SEND_URL = '';
+const SEND_URL = 'https://script.google.com/macros/s/AKfycbxmkZoVUCqh48DHfjf3V1kJ9OxFS_Ik4R_DvERkbNznhsvHiyBDZXdrwZJLg7TRwmGj/exec';
 const $ = id => document.getElementById(id);
 const st = { pages: [], pay: null, file: null, kind: null, ex: {} };
 
@@ -687,6 +687,8 @@ function preview(){
 }
 function openReview(){
   const L = checks(), bad = L.filter(x => x.lvl === 'no').length, warn = L.filter(x => x.lvl === 'wa').length, red = L.some(x => x.lvl === 'ro');
+  /* Mit Versanddienst: ist alles in Ordnung, geht der Beleg mit einem Tipp raus */
+  if (SEND_URL && !bad && !warn && !red){ doSend(); return; }
   const ico = { ok: '✓', no: '✕', wa: '!', ro: '!' };
   $('revList').innerHTML = L.map(x => `<li class="r-${x.lvl}"><i>${ico[x.lvl]}</i><span><b>${esc(x.t)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ''}</span></li>`).join('');
   preview();
@@ -712,14 +714,18 @@ function doSend(){
     const blob = makePdf(st.pages, `${art}  |  Zahlungsart: ${st.pay}`, st.kind === 'Normal' ? null : infoLines());
     st.file = new File([blob], `${art}_${d.iso}_${st.pay.replace('/', '-')}.pdf`, { type: 'application/pdf' });
     st.subject = `${art} ${d.de} – ${st.pay}`;
-    if (SEND_URL){ sendDirect(blob); return; }
-    $('busy').classList.remove('open');
-    $('addrShow').textContent = addr();
-    const url = URL.createObjectURL(st.file);
-    $('fallback').innerHTML = `<a href="${url}" download="${esc(st.file.name)}">PDF herunterladen</a>
-      <a href="mailto:${esc(addr())}?subject=${encodeURIComponent(st.subject)}">E-Mail-Programm öffnen (PDF dann anhängen)</a>`;
-    $('mailSheet').classList.add('open');
+    if (SEND_URL) sendDirect(blob); else openMail();
   }, 30);
+}
+
+/* Weg über das Mail-Programm, auch als Ersatz, wenn der Versanddienst nicht antwortet */
+function openMail(){
+  $('busy').classList.remove('open');
+  $('addrShow').textContent = addr();
+  const url = URL.createObjectURL(st.file);
+  $('fallback').innerHTML = `<a href="${url}" download="${esc(st.file.name)}">PDF herunterladen</a>
+    <a href="mailto:${esc(addr())}?subject=${encodeURIComponent(st.subject)}">E-Mail-Programm öffnen (PDF dann anhängen)</a>`;
+  $('mailSheet').classList.add('open');
 }
 
 async function sendDirect(blob){
@@ -735,8 +741,8 @@ async function sendDirect(blob){
     $('doneSheet').classList.add('open'); confetti();
   } catch(err){
     $('busy').classList.remove('open');
-    $('hint').textContent = navigator.onLine === false ? 'Keine Internetverbindung. Bitte später noch einmal senden.' : 'Senden hat nicht geklappt. Bitte noch einmal versuchen.';
-    $('send').classList.remove('need'); void $('send').offsetWidth;
+    if (navigator.onLine === false) $('hint').textContent = 'Keine Internetverbindung. Bitte später noch einmal senden.';
+    else { openMail(); $('fallback').insertAdjacentHTML('afterbegin', '<p>Das direkte Senden hat gerade nicht geklappt. Bitte diesmal per E-Mail senden.</p>'); }
   }
 }
 $('mailGo').addEventListener('click', async () => {
