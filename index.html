@@ -532,7 +532,7 @@ $('extra').addEventListener('click', e => {
 /* Nur Mitarbeiter: § 4 Abs. 5 Satz 1 Nr. 2 EStG gilt nicht, daher ohne Paragraf */
 const intern = () => st.ex.wer === 'Mitarbeiter';
 /* Wortlaut von der Kanzlei vorgegeben. Warnt nur, sperrt das Senden nicht. */
-const BW_NEIN = 'Ist der Bewirtungskostenbeleg nicht vollständig ausgefüllt, werden die Kosten nicht als Betriebsausgaben nach § 4 Abs. 5 Nr. 2 EStG abgezogen!';
+const BW_NEIN = 'Ist der Bewirtungskostenbeleg nicht vollständig ausgefüllt, werden die Kosten nicht als Betriebsausgaben nach § 4 Abs. 5 Nr. 2 EStG vom Finanzamt anerkannt!';
 function bewirtungWarn(){
   const w = $('bwarn'); if (!w) return;
   const k = st.ex.bw !== 'nein' ? '' : intern() ? 'intern' : 'gast';
