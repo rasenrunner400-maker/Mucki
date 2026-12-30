@@ -33,8 +33,10 @@ bedienen die App nebenbei am Handy, ohne Einweisung. Für jede Änderung gilt:
    Zuschneiden und Knopf „Drehen“. Antippen des Fotos öffnet es erneut.
 2. **Was für ein Beleg?**
    - *Normaler Beleg:* keine Nachfrage.
-   - *Bewirtung:* „Ist der Bewirtungsbeleg ausgefüllt?“ Bei „Nein“ kommt ein
-     Warnhinweis, und Senden ist gesperrt.
+   - *Bewirtung:* „Wer war dabei?“ (nur eigene Mitarbeiter / auch andere Gäste;
+     steht im PDF, die steuerliche Einordnung macht die Kanzlei) und „Ist der
+     Bewirtungsbeleg ausgefüllt?“ Bei „Nein“ kommt ein Warnhinweis, und Senden
+     ist gesperrt.
    - *Geschenk:* Empfänger Kunde/Geschäftspartner (Hinweis auf 50-€-Grenze und
      Namen auf dem Beleg) oder Mitarbeiter (Hinweis auf Grenzen, Name und Anlass,
      Lohnsteuerprüfung).

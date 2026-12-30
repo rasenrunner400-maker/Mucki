@@ -485,7 +485,9 @@ const fld = (k, label, hint, area, type) => `<label class="fld">${label}${hint ?
   ${area ? `<textarea data-k="${k}"></textarea>` : `<input data-k="${k}" ${type === 'num' ? 'inputmode="decimal" placeholder="z. B. 39,90"' : ''}>`}</label>`;
 const EXTRA = {
   Normal: () => '',
-  Bewirtung: () => `<div class="fld">Ist der Bewirtungsbeleg ausgefüllt?<span class="req">*</span>
+  Bewirtung: () => `<div class="fld">Wer war dabei?<span class="req">*</span>
+      <div class="seg" id="wer"><button data-w="Nur eigene Mitarbeiter" aria-pressed="false">Nur eigene Mitarbeiter</button><button data-w="Auch andere Gäste" aria-pressed="false">Auch andere Gäste</button></div></div>
+    <div class="fld">Ist der Bewirtungsbeleg ausgefüllt?<span class="req">*</span>
       <div class="seg" id="bw"><button data-b="ja" aria-pressed="false">Ja, ausgefüllt</button><button data-b="nein" aria-pressed="false">Nein</button></div></div>
     <p class="note">Trinkgeld bitte auf der Rechnung notieren.</p>
     <div id="bwarn"></div>`,
@@ -494,7 +496,7 @@ const EXTRA = {
     <div id="gwarn"></div>`
 };
 const num = v => parseFloat(String(v || '').replace(/\./g, '').replace(',', '.'));
-const need = () => st.kind === 'Bewirtung' ? ['bw'] : st.kind === 'Geschenk' ? ['empf'] : [];
+const need = () => st.kind === 'Bewirtung' ? ['wer', 'bw'] : st.kind === 'Geschenk' ? ['empf'] : [];
 const missing = () => need().filter(k => k === 'bw' ? st.ex.bw !== 'ja' : !String(st.ex[k] || '').trim());
 
 $('kind').addEventListener('click', e => {
@@ -513,7 +515,12 @@ $('extra').addEventListener('click', e => {
   if (w){
     st.ex.bw = w.dataset.b;
     for (const x of $('bw').children) x.setAttribute('aria-pressed', x === w);
-    $('bwarn').innerHTML = st.ex.bw === 'nein' ? '<div class="alert" role="alert"><b>Bewirtungsbeleg bitte ausfüllen!</b>Anlass der Bewirtung und alle Teilnehmer auf dem Beleg notieren und unterschreiben – sonst erkennt das Finanzamt die Kosten nicht an (§ 4 Abs. 5 Satz 1 Nr. 2 EStG). Danach den Beleg neu fotografieren und „Ja, ausgefüllt“ antippen.</div>' : '';
+    update(); return;
+  }
+  const g = e.target.closest('[data-w]');
+  if (g){
+    st.ex.wer = g.dataset.w;
+    for (const x of $('wer').children) x.setAttribute('aria-pressed', x === g);
     update(); return;
   }
   const b = e.target.closest('[data-e]'); if (!b) return;
@@ -522,6 +529,16 @@ $('extra').addEventListener('click', e => {
   update();
 });
 
+/* Nur eigene Mitarbeiter: § 4 Abs. 5 Satz 1 Nr. 2 EStG gilt nicht, daher ohne Paragraf */
+const intern = () => st.ex.wer === 'Nur eigene Mitarbeiter';
+function bewirtungWarn(){
+  const w = $('bwarn'); if (!w) return;
+  const k = st.ex.bw !== 'nein' ? '' : intern() ? 'intern' : 'gast';
+  if (w.dataset.k === k) return;
+  w.dataset.k = k;
+  w.innerHTML = !k ? '' : k === 'intern' ? '<div class="alert" role="alert"><b>Beleg bitte ergänzen!</b>Anlass und alle Teilnehmer auf dem Beleg notieren und unterschreiben. Danach den Beleg neu fotografieren und „Ja, ausgefüllt“ antippen.</div>'
+    : '<div class="alert" role="alert"><b>Bewirtungsbeleg bitte ausfüllen!</b>Anlass der Bewirtung und alle Teilnehmer auf dem Beleg notieren und unterschreiben – sonst erkennt das Finanzamt die Kosten nicht an (§ 4 Abs. 5 Satz 1 Nr. 2 EStG). Danach den Beleg neu fotografieren und „Ja, ausgefüllt“ antippen.</div>';
+}
 function geschenkWarn(){
   const w = $('gwarn'); if (!w) return;
   w.innerHTML = st.ex.empf === 'Mitarbeiter' ? '<div class="alert soft"><b>Name und Anlass auf dem Beleg notieren!</b>Grenzen: 60 € bei persönlichem Anlass, z. B. Geburtstag, sonst 50 € im Monat. Die Kanzlei prüft die lohnsteuerliche Behandlung.</div>'
@@ -529,18 +546,18 @@ function geschenkWarn(){
 }
 
 function update(){
-  geschenkWarn();
+  geschenkWarn(); bewirtungWarn();
   const miss = missing();
   const ok = st.pages.length && st.kind && st.pay && !miss.length;
   $('send').classList.toggle('ready', !!ok);
   if (st.pages.length) $('s1').classList.remove('need');
   if (st.kind && !miss.length) $('sk').classList.remove('need');
   if (st.pay) $('s2').classList.remove('need');
-  for (const s of document.querySelectorAll('.seg.need')) if (!miss.length) s.classList.remove('need');
+  for (const s of document.querySelectorAll('.seg.need')) if (!miss.includes(s.id)) s.classList.remove('need');
   $('p1').classList.toggle('on', !!st.pages.length); $('p2').classList.toggle('on', !!st.kind && !miss.length); $('sk').classList.toggle('done', !!st.kind && !miss.length); $('p3').classList.toggle('on', !!st.pay);
   $('hint').textContent = !st.pages.length ? 'Erst fotografieren, dann Belegart und Zahlungsart wählen.'
     : !st.kind ? 'Jetzt wählen: Was für ein Beleg ist das?'
-    : miss.length ? (st.kind === 'Bewirtung' ? (st.ex.bw === 'nein' ? 'Erst den Bewirtungsbeleg ausfüllen.' : 'Bitte angeben: Ist der Bewirtungsbeleg ausgefüllt?') : 'Bitte angeben: Kunde / Geschäftspartner oder Mitarbeiter?')
+    : miss.length ? (st.kind === 'Bewirtung' ? (!st.ex.wer ? 'Bitte angeben: Wer war dabei?' : st.ex.bw === 'nein' ? 'Erst den Bewirtungsbeleg ausfüllen.' : 'Bitte angeben: Ist der Bewirtungsbeleg ausgefüllt?') : 'Bitte angeben: Kunde / Geschäftspartner oder Mitarbeiter?')
     : !st.pay ? 'Jetzt noch die Zahlungsart wählen.'
     : `${st.pages.length} Foto${st.pages.length>1?'s':''} · ${st.kind === 'Normal' ? 'Beleg' : st.kind} · ${st.pay} · alles auf einer PDF-Seite`;
 }
@@ -548,7 +565,8 @@ function update(){
 function infoLines(de){
   const x = st.ex, L = [['Belegart', st.kind], ['Zahlungsart', st.pay], ['Erfasst am', de]];
   if (st.kind === 'Bewirtung'){
-    L.push(['Bewirtungsbeleg', 'Laut Mandant ausgefüllt: Anlass und Teilnehmer sind auf dem Beleg vermerkt (§ 4 Abs. 5 Satz 1 Nr. 2 EStG).']);
+    L.push(['Teilnehmer', st.ex.wer]);
+    L.push(['Bewirtungsbeleg', `Laut Mandant ausgefüllt: Anlass und Teilnehmer sind auf dem Beleg vermerkt${intern() ? '' : ' (§ 4 Abs. 5 Satz 1 Nr. 2 EStG)'}.`]);
   }
   if (st.kind === 'Geschenk') L.push(['Empfänger ist', st.ex.empf]);
   return L;
@@ -634,8 +652,7 @@ function markMissing(){
   if (!st.kind || miss.length) bad.push($('sk'));
   if (!st.pay) bad.push($('s2'));
   for (const s of bad){ s.classList.remove('need'); void s.offsetWidth; s.classList.add('need'); }
-  const sub = $('bw') || $('empf');
-  if (sub && miss.length){ sub.classList.remove('need'); void sub.offsetWidth; sub.classList.add('need'); }
+  for (const k of miss){ const sub = $(k); sub.classList.remove('need'); void sub.offsetWidth; sub.classList.add('need'); }
   if (bad[0]) bad[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
   $('hint').textContent = 'Bitte alle Pflichtfelder ausfüllen (rot markiert).';
 }
@@ -651,8 +668,11 @@ function checks(){
   }
   if (!st.kind) add('no', 'Belegart fehlt', 'Normaler Beleg, Bewirtung oder Geschenk wählen.');
   else if (st.kind === 'Normal') add('ok', 'Belegart: normaler Beleg', '');
-  else if (st.kind === 'Bewirtung') add(st.ex.bw === 'ja' ? 'ok' : 'no', st.ex.bw === 'ja' ? 'Bewirtungsbeleg ausgefüllt' : 'Bewirtungsbeleg nicht ausgefüllt',
-    st.ex.bw === 'ja' ? 'Anlass, Teilnehmer und Unterschrift auf dem Beleg (§ 4 Abs. 5 Satz 1 Nr. 2 EStG).' : 'Anlass und Teilnehmer notieren, unterschreiben, neu fotografieren (§ 4 Abs. 5 Satz 1 Nr. 2 EStG).');
+  else if (st.kind === 'Bewirtung'){
+    add(st.ex.wer ? 'ok' : 'no', st.ex.wer ? `Dabei: ${st.ex.wer.replace(/^./, c => c.toLowerCase())}` : 'Teilnehmer fehlen', st.ex.wer ? '' : 'Nur eigene Mitarbeiter oder auch andere Gäste wählen.');
+    add(st.ex.bw === 'ja' ? 'ok' : 'no', st.ex.bw === 'ja' ? 'Bewirtungsbeleg ausgefüllt' : 'Bewirtungsbeleg nicht ausgefüllt',
+    st.ex.bw === 'ja' ? `Anlass, Teilnehmer und Unterschrift auf dem Beleg${intern() ? '' : ' (§ 4 Abs. 5 Satz 1 Nr. 2 EStG)'}.` : `Anlass und Teilnehmer notieren, unterschreiben, neu fotografieren${intern() ? '' : ' (§ 4 Abs. 5 Satz 1 Nr. 2 EStG)'}.`);
+  }
   else if (st.kind === 'Geschenk') add(st.ex.empf ? 'ok' : 'no', st.ex.empf ? `Geschenk an: ${st.ex.empf}` : 'Empfänger fehlt',
     st.ex.empf === 'Mitarbeiter' ? 'Die Kanzlei prüft die lohnsteuerliche Behandlung.' : st.ex.empf ? 'Name des Empfängers auf dem Beleg? Max. 50 € pro Empfänger und Jahr (§ 4 Abs. 5 Satz 1 Nr. 1 und Abs. 7 EStG).' : 'Kunde / Geschäftspartner oder Mitarbeiter wählen.');
   add(st.pay ? 'ok' : 'no', st.pay ? `Zahlungsart: ${st.pay}` : 'Zahlungsart fehlt', st.pay ? 'Steht als roter Stempel auf dem Beleg.' : 'Bar, EC-Karte oder Kreditkarte wählen.');
@@ -667,7 +687,10 @@ function preview(){
   g.fillText(`${st.kind === 'Normal' || !st.kind ? 'Beleg' : st.kind}  |  Zahlungsart: ${st.pay || '–'}  |  erfasst am ${today().de}`, m, 28);
   if (st.pay){ const t = st.pay.toUpperCase(), sw = t.length*7.4 + 16; g.strokeStyle = g.fillStyle = '#c1121f'; g.lineWidth = 1.5; g.strokeRect(W-m-sw, 15, sw, 20); g.font = 'bold 11px Helvetica, Arial, sans-serif'; g.fillText(t, W-m-sw+8, 29); }
   if (!n) return;
-  const bottom = m + (st.kind && st.kind !== 'Normal' ? 40 : 0), aw = W - 2*m, ah = H - top - bottom;
+  const lines = st.kind && st.kind !== 'Normal' ? infoLines(today().de).filter(l => l[1]).flatMap(([k, v]) => wrap(`${k}: ${v}`, 110)) : [];
+  g.fillStyle = '#262626'; g.font = '9px Helvetica, Arial, sans-serif';
+  const bottom = m + (lines.length ? lines.length * 12 + 12 : 0), aw = W - 2*m, ah = H - top - bottom;
+  lines.forEach((l, i) => g.fillText(l, m, H - bottom + 14 + i*12));
   let best = { s: 0 };
   for (let c = 1; c <= n; c++){ const r = Math.ceil(n/c), cw = (aw-(c-1)*gap)/c, ch = (ah-(r-1)*gap)/r, s = Math.min(...st.pages.map(p => Math.min(cw/p.w, ch/p.h))); if (s > best.s) best = { s, c, cw, ch }; }
   st.pages.forEach((p, i) => {
