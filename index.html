@@ -487,7 +487,7 @@ const EXTRA = {
   Normal: () => '',
   Bewirtung: () => `<div class="fld">Wen haben Sie bewirtet?<span class="req">*</span>
       <div class="seg" id="wer"><button data-w="Mitarbeiter" aria-pressed="false">Mitarbeiter</button><button data-w="Kunden" aria-pressed="false">Kunden</button></div></div>
-    <div class="fld">Ist der Bewirtungsbeleg ausgefüllt?<span class="req">*</span>
+    <div class="fld">Ist der Bewirtungskostenbeleg vollständig ausgefüllt?<span class="req">*</span>
       <div class="seg" id="bw"><button data-b="ja" aria-pressed="false">Ja, ausgefüllt</button><button data-b="nein" aria-pressed="false">Nein</button></div></div>
     <p class="note">Trinkgeld bitte auf der Rechnung notieren.</p>
     <div id="bwarn"></div>`,
@@ -537,7 +537,7 @@ function bewirtungWarn(){
   if (w.dataset.k === k) return;
   w.dataset.k = k;
   w.innerHTML = !k ? '' : k === 'intern' ? '<div class="alert" role="alert"><b>Beleg bitte ergänzen!</b>Anlass und alle Teilnehmer auf dem Beleg notieren und unterschreiben. Danach den Beleg neu fotografieren und „Ja, ausgefüllt“ antippen.</div>'
-    : '<div class="alert" role="alert"><b>Bewirtungsbeleg bitte ausfüllen!</b>Anlass der Bewirtung und alle Teilnehmer auf dem Beleg notieren und unterschreiben – sonst erkennt das Finanzamt die Kosten nicht an (§ 4 Abs. 5 Satz 1 Nr. 2 EStG). Danach den Beleg neu fotografieren und „Ja, ausgefüllt“ antippen.</div>';
+    : '<div class="alert" role="alert"><b>Bewirtungskostenbeleg bitte vollständig ausfüllen!</b>Anlass der Bewirtung und alle Teilnehmer auf dem Beleg notieren und unterschreiben – sonst erkennt das Finanzamt die Kosten nicht an (§ 4 Abs. 5 Satz 1 Nr. 2 EStG). Danach den Beleg neu fotografieren und „Ja, ausgefüllt“ antippen.</div>';
 }
 function geschenkWarn(){
   const w = $('gwarn'); if (!w) return;
@@ -557,7 +557,7 @@ function update(){
   $('p1').classList.toggle('on', !!st.pages.length); $('p2').classList.toggle('on', !!st.kind && !miss.length); $('sk').classList.toggle('done', !!st.kind && !miss.length); $('p3').classList.toggle('on', !!st.pay);
   $('hint').textContent = !st.pages.length ? 'Erst fotografieren, dann Belegart und Zahlungsart wählen.'
     : !st.kind ? 'Jetzt wählen: Was für ein Beleg ist das?'
-    : miss.length ? (st.kind === 'Bewirtung' ? (!st.ex.wer ? 'Bitte angeben: Wen haben Sie bewirtet?' : st.ex.bw === 'nein' ? 'Erst den Bewirtungsbeleg ausfüllen.' : 'Bitte angeben: Ist der Bewirtungsbeleg ausgefüllt?') : 'Bitte angeben: Kunde / Geschäftspartner oder Mitarbeiter?')
+    : miss.length ? (st.kind === 'Bewirtung' ? (!st.ex.wer ? 'Bitte angeben: Wen haben Sie bewirtet?' : st.ex.bw === 'nein' ? 'Erst den Beleg vollständig ausfüllen.' : 'Bitte angeben: Ist der Bewirtungskostenbeleg vollständig ausgefüllt?') : 'Bitte angeben: Kunde / Geschäftspartner oder Mitarbeiter?')
     : !st.pay ? 'Jetzt noch die Zahlungsart wählen.'
     : `${st.pages.length} Foto${st.pages.length>1?'s':''} · ${st.kind === 'Normal' ? 'Beleg' : st.kind} · ${st.pay} · alles auf einer PDF-Seite`;
 }
@@ -566,7 +566,7 @@ function infoLines(de){
   const x = st.ex, L = [['Belegart', st.kind], ['Zahlungsart', st.pay], ['Erfasst am', de]];
   if (st.kind === 'Bewirtung'){
     L.push(['Bewirtet wurden', st.ex.wer]);
-    L.push(['Bewirtungsbeleg', `Laut Mandant ausgefüllt: Anlass und Teilnehmer sind auf dem Beleg vermerkt${intern() ? '' : ' (§ 4 Abs. 5 Satz 1 Nr. 2 EStG)'}.`]);
+    L.push(['Bewirtungskostenbeleg', `Laut Mandant vollständig ausgefüllt: Anlass und Teilnehmer sind auf dem Beleg vermerkt${intern() ? '' : ' (§ 4 Abs. 5 Satz 1 Nr. 2 EStG)'}.`]);
   }
   if (st.kind === 'Geschenk') L.push(['Empfänger ist', st.ex.empf]);
   return L;
@@ -670,7 +670,7 @@ function checks(){
   else if (st.kind === 'Normal') add('ok', 'Belegart: normaler Beleg', '');
   else if (st.kind === 'Bewirtung'){
     add(st.ex.wer ? 'ok' : 'no', st.ex.wer ? `Bewirtet: ${st.ex.wer}` : 'Angabe fehlt: Wen haben Sie bewirtet?', st.ex.wer ? '' : 'Mitarbeiter oder Kunden wählen.');
-    add(st.ex.bw === 'ja' ? 'ok' : 'no', st.ex.bw === 'ja' ? 'Bewirtungsbeleg ausgefüllt' : 'Bewirtungsbeleg nicht ausgefüllt',
+    add(st.ex.bw === 'ja' ? 'ok' : 'no', st.ex.bw === 'ja' ? 'Bewirtungskostenbeleg vollständig ausgefüllt' : 'Bewirtungskostenbeleg nicht vollständig ausgefüllt',
     st.ex.bw === 'ja' ? `Anlass, Teilnehmer und Unterschrift auf dem Beleg${intern() ? '' : ' (§ 4 Abs. 5 Satz 1 Nr. 2 EStG)'}.` : `Anlass und Teilnehmer notieren, unterschreiben, neu fotografieren${intern() ? '' : ' (§ 4 Abs. 5 Satz 1 Nr. 2 EStG)'}.`);
   }
   else if (st.kind === 'Geschenk') add(st.ex.empf ? 'ok' : 'no', st.ex.empf ? `Geschenk an: ${st.ex.empf}` : 'Empfänger fehlt',
