@@ -488,7 +488,7 @@ const EXTRA = {
   Bewirtung: () => `<div class="fld">Wen haben Sie bewirtet?<span class="req">*</span>
       <div class="seg" id="wer"><button data-w="Mitarbeiter" aria-pressed="false">Mitarbeiter</button><button data-w="Kunden" aria-pressed="false">Kunden</button></div></div>
     <div class="fld">Haben Sie den Bewirtungsbeleg vollständig ausgefüllt?<span class="req">*</span>
-      <div class="seg" id="bw"><button data-b="ja" aria-pressed="false">Ja, ausgefüllt</button><button data-b="nein" aria-pressed="false">Nein</button></div></div>
+      <div class="seg" id="bw"><button data-b="ja" aria-pressed="false">Ja</button><button data-b="nein" aria-pressed="false">Nein</button></div></div>
     <p class="note">Trinkgeld bitte auf der Rechnung notieren.</p>
     <div id="bwarn"></div>`,
   Geschenk: () => `<div class="fld">Wer hat das Geschenk bekommen?<span class="req">*</span>
@@ -536,8 +536,8 @@ function bewirtungWarn(){
   const k = st.ex.bw !== 'nein' ? '' : intern() ? 'intern' : 'gast';
   if (w.dataset.k === k) return;
   w.dataset.k = k;
-  w.innerHTML = !k ? '' : k === 'intern' ? '<div class="alert" role="alert"><b>Beleg bitte ergänzen!</b>Anlass und alle Teilnehmer auf dem Beleg notieren und unterschreiben. Danach den Beleg neu fotografieren und „Ja, ausgefüllt“ antippen.</div>'
-    : '<div class="alert" role="alert"><b>Bewirtungsbeleg bitte vollständig ausfüllen!</b>Anlass der Bewirtung und alle Teilnehmer auf dem Beleg notieren und unterschreiben – sonst erkennt das Finanzamt die Kosten nicht an (§ 4 Abs. 5 Satz 1 Nr. 2 EStG). Danach den Beleg neu fotografieren und „Ja, ausgefüllt“ antippen.</div>';
+  w.innerHTML = !k ? '' : k === 'intern' ? '<div class="alert" role="alert"><b>Beleg bitte ergänzen!</b>Anlass und alle Teilnehmer auf dem Beleg notieren und unterschreiben. Danach den Beleg neu fotografieren und „Ja“ antippen.</div>'
+    : '<div class="alert" role="alert"><b>Bewirtungsbeleg bitte vollständig ausfüllen!</b>Anlass der Bewirtung und alle Teilnehmer auf dem Beleg notieren und unterschreiben – sonst erkennt das Finanzamt die Kosten nicht an (§ 4 Abs. 5 Satz 1 Nr. 2 EStG). Danach den Beleg neu fotografieren und „Ja“ antippen.</div>';
 }
 function geschenkWarn(){
   const w = $('gwarn'); if (!w) return;
