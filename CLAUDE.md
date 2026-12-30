@@ -40,9 +40,9 @@ bedienen die App nebenbei am Handy, ohne Einweisung. Für jede Änderung gilt:
      Bewirtungsbeleg vollständig ausgefüllt?“ Bei „Nein“ kommt ein roter
      Hinweis (Wortlaut der Kanzlei, für Mitarbeiter und Kunden gleich). Senden bleibt möglich, das PDF vermerkt
      „NICHT vollständig ausgefüllt“.
-   - *Geschenk:* Empfänger Kunde/Geschäftspartner (Hinweis auf 50-€-Grenze und
-     Namen auf dem Beleg) oder Mitarbeiter (Hinweis auf Grenzen, Name und Anlass,
-     Lohnsteuerprüfung).
+   - *Geschenk:* „Wen haben Sie beschenkt?“ (Mitarbeiter / Kunden) und für beide
+     derselbe kurze Hinweis: Name und Anlass notieren. Grenzen (50 €, 60 €) und
+     Paragrafen stehen bewusst nicht in der App, sondern im Merkblatt.
 3. **Wie wurde bezahlt?** Bar, EC-Karte/Bank oder Kreditkarte.
 4. **Prüffenster „Alles bereit?“:** Vorschau und Checkliste. Fehlende Angaben
    sperren das Senden; dunkle oder unscharfe Fotos geben nur eine Warnung.

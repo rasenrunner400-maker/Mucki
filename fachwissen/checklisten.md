@@ -1,7 +1,7 @@
 # Checklisten für Mandanten
 
 > **Status: geprüft, von der Kanzlei freigegeben am 23.12.2026**
-> Am 30.12.2026 um die Vorgaben 5 bis 8 der Kanzlei ergänzt.
+> Am 30.12.2026 um die Vorgaben 5 bis 9 der Kanzlei ergänzt.
 
 ## Für alle Belege
 
@@ -60,3 +60,5 @@ Gut zu wissen: Bei persönlichem Anlass (z. B. Geburtstag) gilt eine Grenze von
 7. Zahlungsart: „EC-Karte/Bank“ statt „EC-Karte“.
 8. Geschenke an Mitarbeiter verbundener Unternehmen werden wie Geschenke an
    Geschäftspartner behandelt.
+9. Geschenke in der App: nur Mitarbeiter oder Kunden, dazu ein kurzer Hinweis.
+   Grenzen und Paragrafen stehen nur im Merkblatt.
