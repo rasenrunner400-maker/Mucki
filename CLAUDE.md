@@ -121,6 +121,8 @@ danach und sperrt das Senden.
   von dort hierher kopieren, nur eigene Zusammenfassungen und Fundstellen.
 - Stil beibehalten: Nymphensittich mit Brille, Blau/Koralle/Gelb, helles und
   dunkles Design, große Tippflächen.
+- Kräftiges Rot nur für Warnungen, Fehler und Pflichtangaben (Vorgabe der Kanzlei).
+  Bewirtung und EC-Karte sind deshalb sanft korallenfarben.
 - Vor dem Abschluss den ganzen Ablauf in Handygröße testen (alle drei
   Belegarten, hell und dunkel) und ein erzeugtes PDF ansehen.
 - Das Repository wird veröffentlicht: keine Mandantendaten, Passwörter oder
