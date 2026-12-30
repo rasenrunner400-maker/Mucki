@@ -1,7 +1,7 @@
 # Checklisten für Mandanten
 
 > **Status: geprüft, von der Kanzlei freigegeben am 23.12.2026**
-> Am 30.12.2026 um die Vorgaben 5 bis 7 der Kanzlei ergänzt.
+> Am 30.12.2026 um die Vorgaben 5 bis 8 der Kanzlei ergänzt.
 
 ## Für alle Belege
 
@@ -58,3 +58,5 @@ Gut zu wissen: Bei persönlichem Anlass (z. B. Geburtstag) gilt eine Grenze von
 6. Bewirtung: Auch ein unvollständiger Beleg kann gesendet werden. Die App zeigt
    dann den roten Hinweis, und das PDF vermerkt „NICHT vollständig ausgefüllt“.
 7. Zahlungsart: „EC-Karte/Bank“ statt „EC-Karte“.
+8. Geschenke an Mitarbeiter verbundener Unternehmen werden wie Geschenke an
+   Geschäftspartner behandelt.

@@ -11,6 +11,8 @@
 - Freigrenze: Wird sie überschritten, entfällt der Abzug ganz.
 - Alle Geschenke an dieselbe Person im Jahr werden zusammengerechnet.
 - Über der Grenze entfällt auch der Vorsteuerabzug (§ 15 Abs. 1a UStG).
+- Mitarbeiter verbundener Unternehmen gelten wie Geschäftspartner (Vorgabe der
+  Kanzlei).
 
 ## Angaben des Mandanten
 
