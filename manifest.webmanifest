@@ -1,7 +1,7 @@
 {
  "name": "Mucki – Belege senden",
  "short_name": "Mucki",
- "start_url": "./",
+ "id": "/Mucki/",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
