@@ -56,7 +56,7 @@ Gut zu wissen: Bei persönlichem Anlass (z. B. Geburtstag) gilt eine Grenze von
 5. Bewirtung: Die App fragt nur nach Mitarbeitern oder Kunden, ohne „Beide“.
    Sitzen beim Geschäftsessen eigene Mitarbeiter mit am Tisch, passt „Kunden“.
 6. Bewirtung: Auch ein unvollständiger Beleg kann gesendet werden. Die App zeigt
-   dann den roten Hinweis. Im PDF steht dazu nichts.
+   dann den roten Hinweis (nur in der App).
 7. Zahlungsart: „EC-Karte/Bank“ statt „EC-Karte“.
 8. Geschenke an Mitarbeiter verbundener Unternehmen werden wie Geschenke an
    Geschäftspartner behandelt.

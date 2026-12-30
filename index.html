@@ -559,7 +559,6 @@ function update(){
 
 function infoLines(de){
   const x = st.ex, L = [['Belegart', st.kind], ['Zahlungsart', st.pay], ['Erfasst am', de]];
-  /* Ob der Bewirtungsbeleg vollständig ist, gehört auf Wunsch der Kanzlei nicht ins PDF */
   if (st.kind === 'Bewirtung') L.push(['Bewirtet wurden', st.ex.wer]);
   if (st.kind === 'Geschenk') L.push(['Beschenkt wurden', st.ex.empf]);
   return L;
