@@ -75,7 +75,8 @@ Auf der PDF-Seite selbst steht das Erfassungsdatum nicht.
 - Mucki gibt es mehrfach: als SVG im Kopf der App, in den drei `icon-*.png` und
   als Base64-Bild in den Zeilen 6 und 7. Änderungen an der Figur überall nachziehen.
 - Einzige externe Quelle sind die Google Fonts. Fotos und PDF entstehen im
-  Browser; hochgeladen wird nichts, solange `SEND_URL` leer ist.
+  Browser. Beim Senden geht das PDF an den Versanddienst auf dem Webspace der Kanzlei
+  (`SEND_URL`), der es ohne Speicherung an Invoice Fetcher weiterleitet.
 - Die Zeilen 6, 7, 159 und 162 enthalten sehr lange Base64-Bilder. Beim Lesen
   Zeilen kürzen, z. B. `cut -c1-300 index.html`.
 
@@ -84,7 +85,7 @@ Wichtige Stellen im Skript:
 | Stelle | Aufgabe |
 |---|---|
 | `addr()`, `setAddr()`, `openAddr()` | Empfänger-Adresse und Eingabefenster |
-| `SEND_URL`, `sendDirect()` | Direktversand über einen Versanddienst (`versand/`), hier aus (leer); auf der Testseite an |
+| `SEND_URL`, `sendDirect()` | Direktversand über den Versanddienst (`versand/ionos/`); leer = nur E-Mail-Weg. Beim Testen abfangen, sonst gehen echte E-Mails raus |
 | `st` | Zustand des aktuellen Belegs |
 | `loadPhoto()`, `editPhoto()` | Foto laden (EXIF-Drehung), drehen und zuschneiden |
 | `findPaper()` | Beleg im Foto suchen (vier Ecken), im Zweifel `null` |
