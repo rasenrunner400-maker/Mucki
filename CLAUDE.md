@@ -36,8 +36,9 @@ bedienen die App nebenbei am Handy, ohne Einweisung. Für jede Änderung gilt:
    - *Bewirtung:* „Wen haben Sie bewirtet?“ (Mitarbeiter / Kunden; bewusst kein
      „Beide“, sonst würde das auch beim reinen Geschäftsessen gewählt; steht im
      PDF, die steuerliche Einordnung macht die Kanzlei) und „Haben Sie den
-     Bewirtungsbeleg vollständig ausgefüllt?“ Bei „Nein“ kommt ein Warnhinweis, und Senden
-     ist gesperrt.
+     Bewirtungsbeleg vollständig ausgefüllt?“ Bei „Nein“ kommt ein roter
+     Hinweis (Wortlaut der Kanzlei). Senden bleibt möglich, das PDF vermerkt
+     „NICHT vollständig ausgefüllt“.
    - *Geschenk:* Empfänger Kunde/Geschäftspartner (Hinweis auf 50-€-Grenze und
      Namen auf dem Beleg) oder Mitarbeiter (Hinweis auf Grenzen, Name und Anlass,
      Lohnsteuerprüfung).

@@ -272,8 +272,8 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 150px;display:grid;gap:14px
 .revl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .revl li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border-radius:14px;background:var(--soft);font-size:15px;line-height:1.35}
 .revl li i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff}
-.revl .r-ok i{background:#1f9d55}.revl .r-no i{background:#e2483d}.revl .r-wa i{background:#e0a20d;color:#1b1a36}
-.revl .r-no{background:light-dark(#ffe1de,#47212a)}.revl .r-wa{background:light-dark(#fff3d1,#3d3416)}
+.revl .r-ok i{background:#1f9d55}.revl .r-no i,.revl .r-ro i{background:#e2483d}.revl .r-wa i{background:#e0a20d;color:#1b1a36}
+.revl .r-no,.revl .r-ro{background:light-dark(#ffe1de,#47212a)}.revl .r-wa{background:light-dark(#fff3d1,#3d3416)}
 .revl b{display:block}.revl small{color:var(--mute);font-size:13.5px}
 .revsum{margin:14px 0 0;font-weight:800;text-align:center}
 </style>
@@ -497,7 +497,7 @@ const EXTRA = {
 };
 const num = v => parseFloat(String(v || '').replace(/\./g, '').replace(',', '.'));
 const need = () => st.kind === 'Bewirtung' ? ['wer', 'bw'] : st.kind === 'Geschenk' ? ['empf'] : [];
-const missing = () => need().filter(k => k === 'bw' ? st.ex.bw !== 'ja' : !String(st.ex[k] || '').trim());
+const missing = () => need().filter(k => !String(st.ex[k] || '').trim());
 
 $('kind').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -531,13 +531,14 @@ $('extra').addEventListener('click', e => {
 
 /* Nur Mitarbeiter: § 4 Abs. 5 Satz 1 Nr. 2 EStG gilt nicht, daher ohne Paragraf */
 const intern = () => st.ex.wer === 'Mitarbeiter';
+/* Wortlaut von der Kanzlei vorgegeben. Warnt nur, sperrt das Senden nicht. */
+const BW_NEIN = 'Ist der Bewirtungskostenbeleg nicht vollständig ausgefüllt, werden die Kosten nicht als Betriebsausgaben nach § 4 Abs. 5 Nr. 2 EStG abgezogen!';
 function bewirtungWarn(){
   const w = $('bwarn'); if (!w) return;
   const k = st.ex.bw !== 'nein' ? '' : intern() ? 'intern' : 'gast';
   if (w.dataset.k === k) return;
   w.dataset.k = k;
-  w.innerHTML = !k ? '' : k === 'intern' ? '<div class="alert" role="alert"><b>Beleg bitte ergänzen!</b>Anlass und alle Teilnehmer auf dem Beleg notieren und unterschreiben. Danach den Beleg neu fotografieren und „Ja“ antippen.</div>'
-    : '<div class="alert" role="alert"><b>Bewirtungsbeleg bitte vollständig ausfüllen!</b>Anlass der Bewirtung und alle Teilnehmer auf dem Beleg notieren und unterschreiben – sonst erkennt das Finanzamt die Kosten nicht an (§ 4 Abs. 5 Satz 1 Nr. 2 EStG). Danach den Beleg neu fotografieren und „Ja“ antippen.</div>';
+  w.innerHTML = !k ? '' : `<div class="alert" role="alert">${k === 'intern' ? 'Bitte Anlass und alle Teilnehmer auf dem Beleg notieren.' : BW_NEIN}</div>`;
 }
 function geschenkWarn(){
   const w = $('gwarn'); if (!w) return;
@@ -557,7 +558,7 @@ function update(){
   $('p1').classList.toggle('on', !!st.pages.length); $('p2').classList.toggle('on', !!st.kind && !miss.length); $('sk').classList.toggle('done', !!st.kind && !miss.length); $('p3').classList.toggle('on', !!st.pay);
   $('hint').textContent = !st.pages.length ? 'Erst fotografieren, dann Belegart und Zahlungsart wählen.'
     : !st.kind ? 'Jetzt wählen: Was für ein Beleg ist das?'
-    : miss.length ? (st.kind === 'Bewirtung' ? (!st.ex.wer ? 'Bitte angeben: Wen haben Sie bewirtet?' : st.ex.bw === 'nein' ? 'Erst den Beleg vollständig ausfüllen.' : 'Bitte angeben: Haben Sie den Bewirtungsbeleg vollständig ausgefüllt?') : 'Bitte angeben: Kunde / Geschäftspartner oder Mitarbeiter?')
+    : miss.length ? (st.kind === 'Bewirtung' ? (!st.ex.wer ? 'Bitte angeben: Wen haben Sie bewirtet?' : 'Bitte angeben: Haben Sie den Bewirtungsbeleg vollständig ausgefüllt?') : 'Bitte angeben: Kunde / Geschäftspartner oder Mitarbeiter?')
     : !st.pay ? 'Jetzt noch die Zahlungsart wählen.'
     : `${st.pages.length} Foto${st.pages.length>1?'s':''} · ${st.kind === 'Normal' ? 'Beleg' : st.kind} · ${st.pay} · alles auf einer PDF-Seite`;
 }
@@ -566,7 +567,7 @@ function infoLines(de){
   const x = st.ex, L = [['Belegart', st.kind], ['Zahlungsart', st.pay], ['Erfasst am', de]];
   if (st.kind === 'Bewirtung'){
     L.push(['Bewirtet wurden', st.ex.wer]);
-    L.push(['Bewirtungsbeleg', `Laut Mandant vollständig ausgefüllt: Anlass und Teilnehmer sind auf dem Beleg vermerkt${intern() ? '' : ' (§ 4 Abs. 5 Satz 1 Nr. 2 EStG)'}.`]);
+    L.push(['Bewirtungsbeleg', st.ex.bw === 'nein' ? 'Laut Mandant NICHT vollständig ausgefüllt.' : `Laut Mandant vollständig ausgefüllt: Anlass und Teilnehmer sind auf dem Beleg vermerkt${intern() ? '' : ' (§ 4 Abs. 5 Satz 1 Nr. 2 EStG)'}.`]);
   }
   if (st.kind === 'Geschenk') L.push(['Empfänger ist', st.ex.empf]);
   return L;
@@ -670,8 +671,9 @@ function checks(){
   else if (st.kind === 'Normal') add('ok', 'Belegart: normaler Beleg', '');
   else if (st.kind === 'Bewirtung'){
     add(st.ex.wer ? 'ok' : 'no', st.ex.wer ? `Bewirtet: ${st.ex.wer}` : 'Angabe fehlt: Wen haben Sie bewirtet?', st.ex.wer ? '' : 'Mitarbeiter oder Kunden wählen.');
-    add(st.ex.bw === 'ja' ? 'ok' : 'no', st.ex.bw === 'ja' ? 'Bewirtungsbeleg vollständig ausgefüllt' : 'Bewirtungsbeleg nicht vollständig ausgefüllt',
-    st.ex.bw === 'ja' ? `Anlass, Teilnehmer und Unterschrift auf dem Beleg${intern() ? '' : ' (§ 4 Abs. 5 Satz 1 Nr. 2 EStG)'}.` : `Anlass und Teilnehmer notieren, unterschreiben, neu fotografieren${intern() ? '' : ' (§ 4 Abs. 5 Satz 1 Nr. 2 EStG)'}.`);
+    if (st.ex.bw === 'ja') add('ok', 'Bewirtungsbeleg vollständig ausgefüllt', `Anlass, Teilnehmer und Unterschrift auf dem Beleg${intern() ? '' : ' (§ 4 Abs. 5 Satz 1 Nr. 2 EStG)'}.`);
+    else if (st.ex.bw === 'nein') add('ro', 'Bewirtungsbeleg nicht vollständig ausgefüllt', intern() ? 'Bitte Anlass und alle Teilnehmer auf dem Beleg notieren.' : BW_NEIN);
+    else add('no', 'Angabe fehlt: Bewirtungsbeleg ausgefüllt?', 'Bitte „Ja“ oder „Nein“ wählen.');
   }
   else if (st.kind === 'Geschenk') add(st.ex.empf ? 'ok' : 'no', st.ex.empf ? `Geschenk an: ${st.ex.empf}` : 'Empfänger fehlt',
     st.ex.empf === 'Mitarbeiter' ? 'Die Kanzlei prüft die lohnsteuerliche Behandlung.' : st.ex.empf ? 'Name des Empfängers auf dem Beleg? Max. 50 € pro Empfänger und Jahr (§ 4 Abs. 5 Satz 1 Nr. 1 und Abs. 7 EStG).' : 'Kunde / Geschäftspartner oder Mitarbeiter wählen.');
@@ -700,13 +702,13 @@ function preview(){
   });
 }
 function openReview(){
-  const L = checks(), bad = L.filter(x => x.lvl === 'no').length, warn = L.filter(x => x.lvl === 'wa').length;
-  const ico = { ok: '✓', no: '✕', wa: '!' };
+  const L = checks(), bad = L.filter(x => x.lvl === 'no').length, warn = L.filter(x => x.lvl === 'wa').length, red = L.some(x => x.lvl === 'ro');
+  const ico = { ok: '✓', no: '✕', wa: '!', ro: '!' };
   $('revList').innerHTML = L.map(x => `<li class="r-${x.lvl}"><i>${ico[x.lvl]}</i><span><b>${esc(x.t)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ''}</span></li>`).join('');
   preview();
   $('revT').textContent = bad ? 'Noch nicht vollständig' : 'Alles bereit?';
-  $('revSum').textContent = bad ? `${bad} Voraussetzung${bad > 1 ? 'en' : ''} fehlt noch.` : warn ? 'Bitte die gelben Punkte kurz prüfen.' : 'Alle Voraussetzungen sind erfüllt.';
-  $('revGo').textContent = bad ? 'Fehlendes ergänzen' : warn ? 'Trotzdem senden' : 'Jetzt senden';
+  $('revSum').textContent = bad ? `${bad} Voraussetzung${bad > 1 ? 'en' : ''} fehlt noch.` : red ? 'Sie können den Beleg trotzdem senden.' : warn ? 'Bitte die gelben Punkte kurz prüfen.' : 'Alle Voraussetzungen sind erfüllt.';
+  $('revGo').textContent = bad ? 'Fehlendes ergänzen' : warn || red ? 'Trotzdem senden' : 'Jetzt senden';
   $('revGo').dataset.bad = bad ? '1' : '';
   $('revSheet').classList.add('open');
 }
