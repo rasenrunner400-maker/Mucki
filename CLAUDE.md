@@ -49,7 +49,7 @@ bedienen die App nebenbei am Handy, ohne Einweisung. Für jede Änderung gilt:
 5. **Senden:** Die App kopiert die Empfänger-Adresse und öffnet den
    Teilen-Dialog des Handys. Der Mandant wählt Gmail, fügt die Adresse ein und
    sendet. Ersatzweise gibt es PDF-Download und `mailto:`-Link.
-   Danach erinnert die App daran, das Original aufzuheben (gilt für alle Belege).
+   Danach steht dort in Rot „Bitte den Originalbeleg aufheben!“ (gilt für alle Belege).
 
 Das PDF ist immer **eine A4-Seite** mit allen Fotos, Kopfzeile und rotem Stempel
 der Zahlungsart, bei Bewirtung und Geschenk zusätzlich mit Angaben am Seitenende.
