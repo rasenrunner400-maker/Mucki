@@ -3,22 +3,28 @@
 Damit sendet Mucki Belege mit einem Tipp, ohne Mail-Programm auf dem Handy.
 Es gibt zwei Fassungen; für Mandantenbelege ist der eigene Webspace vorgesehen.
 
-## Fassung 1: eigener Webspace (`ionos/index.php`)
+## Fassung 1: eigener Webspace (`ionos/mucki.php`)
 
-Voraussetzung: Webspace mit PHP ab 7.4 und HTTPS, z. B. IONOS Webhosting.
+Voraussetzung: Webspace mit PHP ab 7.2 und HTTPS, z. B. IONOS Webhosting.
+Gesendet wird über ein eigenes Postfach. (Der einfachere PHP-Befehl `mail()` wird von
+IONOS abgelehnt.)
 
-1. Ein Postfach für den Versand anlegen, z. B. `belege@…`. Die Internetadresse muss
-   zum selben Webhosting-Vertrag gehören, sonst verschickt IONOS die E-Mail nicht.
-2. In `index.php` bei `ABSENDER` diese Adresse eintragen (nur in der hochgeladenen
-   Fassung, nicht hier im öffentlichen Repository).
+1. Ein Postfach für den Versand anlegen, z. B. `belege@…`.
+2. In `mucki.php` bei `ABSENDER` diese Adresse eintragen (nur in der hochgeladenen
+   Fassung, nicht hier im öffentlichen Repository). Bei einem anderen Anbieter als IONOS
+   auch `SERVER` anpassen.
 3. Auf dem Webspace einen neuen Ordner `mucki-versand` anlegen und die Datei hineinladen.
    Vorhandene Dateien nicht verändern.
-4. `https://…/mucki-versand/` im Browser öffnen. Es muss dort stehen:
-   „Mucki-Versanddienst ist bereit. (Fassung 2)“
-5. Diese Adresse (mit dem `/` am Ende) in `index.html` bei `SEND_URL` eintragen.
+4. `https://…/mucki-versand/mucki.php` im Browser öffnen und **gleich** das Passwort des
+   Postfachs eingeben. Es wird geprüft und in `mucki-zugang.php` auf dem Webspace gespeichert;
+   die Eingabeseite erscheint danach nicht mehr.
+5. Seite neu öffnen. Es muss dort stehen: „Mucki-Versanddienst ist bereit. (Fassung 3)“
+6. Diese Adresse in `index.html` bei `SEND_URL` eintragen.
+
+Neues Passwort: `mucki-zugang.php` löschen und Schritt 4 wiederholen.
 
 Der Dienst speichert keine Belege, sendet nur PDF-Dateien und nur an
-`…@invoicefetcher.email`, höchstens 300 pro Stunde. Ein Passwort ist nicht nötig.
+`…@invoicefetcher.email`, höchstens 300 pro Stunde.
 Vertrag zur Auftragsverarbeitung und Verschwiegenheit (§ 203 StGB) vorher klären.
 
 ## Fassung 2: Google Apps Script (`Code.gs`), nur zum Testen
