@@ -89,6 +89,14 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 150px;display:grid;gap:14px
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px;background:var(--soft);padding:4px;border-radius:14px}
 .seg button{min-height:48px;border-radius:11px;font-weight:800;font-size:15px;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0002}
+.Bewirtung{--c:#d33a2f;--ct:#fff;--ft:light-dark(#ffe1de,#4b2333);--fl:light-dark(#f3a49c,#8a4149)}
+.Geschenk{--c:#e0a20d;--ct:#1b1a36;--ft:light-dark(#fff0c8,#453a22);--fl:light-dark(#e6bd55,#8a7130)}
+#extra .fld{background:var(--ft);border:2px solid var(--fl);border-radius:18px;padding:12px}
+#extra .seg{background:none;padding:0;gap:8px;margin-top:10px}
+#extra .seg button{background:var(--card);color:var(--ink);border:2px solid var(--fl)}
+#extra .seg button[aria-pressed=true]{background:var(--c);color:var(--ct);border-color:var(--c);box-shadow:none}
+#extra .seg button[aria-pressed=true]::before{content:"✓ ";content:"✓ " / ""}
+#extra .req{color:light-dark(#c1271c,#ffb0a8)}
 .note{font-size:14px;color:var(--mute);margin:10px 0 0}
 .dock{position:fixed;left:0;right:0;bottom:0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#f6f5fb00,var(--bg) 35%);z-index:3}
 .dock div{max-width:560px;margin:0 auto}
@@ -624,6 +632,7 @@ $('kind').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   st.kind = b.dataset.v; st.ex = {};
   for (const x of $('kind').children) x.setAttribute('aria-pressed', x === b);
+  $('extra').className = st.kind; /* Farbe der Belegart */
   $('extra').innerHTML = EXTRA[st.kind]();
   update();
 });
