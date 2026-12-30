@@ -558,8 +558,8 @@ function update(){
     : `${st.pages.length} Foto${st.pages.length>1?'s':''} · ${st.kind === 'Normal' ? 'Beleg' : st.kind} · ${st.pay} · alles auf einer PDF-Seite`;
 }
 
-function infoLines(de){
-  const x = st.ex, L = [['Belegart', st.kind], ['Zahlungsart', st.pay], ['Erfasst am', de]];
+function infoLines(){
+  const x = st.ex, L = [['Belegart', st.kind], ['Zahlungsart', st.pay]];
   if (st.kind === 'Bewirtung') L.push(['Bewirtet wurden', st.ex.wer]);
   if (st.kind === 'Geschenk') L.push(['Beschenkt wurden', st.ex.empf]);
   return L;
@@ -678,10 +678,10 @@ function preview(){
   const cv = $('revCv'), g = cv.getContext('2d'), W = 595, H = 842, m = 24, top = 46, gap = 8, n = st.pages.length;
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
   g.fillStyle = '#1b1a36'; g.font = '10px Helvetica, Arial, sans-serif';
-  g.fillText(`${st.kind === 'Normal' || !st.kind ? 'Beleg' : st.kind}  |  Zahlungsart: ${st.pay || '–'}  |  erfasst am ${today().de}`, m, 28);
+  g.fillText(`${st.kind === 'Normal' || !st.kind ? 'Beleg' : st.kind}  |  Zahlungsart: ${st.pay || '–'}`, m, 28);
   if (st.pay){ const t = st.pay.toUpperCase(), sw = t.length*7.4 + 16; g.strokeStyle = g.fillStyle = '#c1121f'; g.lineWidth = 1.5; g.strokeRect(W-m-sw, 15, sw, 20); g.font = 'bold 11px Helvetica, Arial, sans-serif'; g.fillText(t, W-m-sw+8, 29); }
   if (!n) return;
-  const lines = st.kind && st.kind !== 'Normal' ? infoLines(today().de).filter(l => l[1]).flatMap(([k, v]) => wrap(`${k}: ${v}`, 110)) : [];
+  const lines = st.kind && st.kind !== 'Normal' ? infoLines().filter(l => l[1]).flatMap(([k, v]) => wrap(`${k}: ${v}`, 110)) : [];
   g.fillStyle = '#262626'; g.font = '9px Helvetica, Arial, sans-serif';
   const bottom = m + (lines.length ? lines.length * 12 + 12 : 0), aw = W - 2*m, ah = H - top - bottom;
   lines.forEach((l, i) => g.fillText(l, m, H - bottom + 14 + i*12));
@@ -717,7 +717,7 @@ function doSend(){
   $('busy').textContent = 'PDF wird erstellt …'; $('busy').classList.add('open');
   setTimeout(() => {
     const art = st.kind === 'Normal' ? 'Beleg' : st.kind;
-    const blob = makePdf(st.pages, `${art}  |  Zahlungsart: ${st.pay}  |  erfasst am ${d.de}`, st.kind === 'Normal' ? null : infoLines(d.de));
+    const blob = makePdf(st.pages, `${art}  |  Zahlungsart: ${st.pay}`, st.kind === 'Normal' ? null : infoLines());
     st.file = new File([blob], `${art}_${d.iso}_${st.pay.replace('/', '-')}.pdf`, { type: 'application/pdf' });
     st.subject = `${art} ${d.de} – ${st.pay}`;
     if (SEND_URL){ sendDirect(blob); return; }
