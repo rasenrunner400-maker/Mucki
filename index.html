@@ -530,7 +530,7 @@ $('extra').addEventListener('click', e => {
   update();
 });
 
-/* Mitarbeiter: Vermerk „ausgefüllt“ im Prüffenster und PDF ohne Paragraf */
+/* Mitarbeiter: Vermerk „ausgefüllt“ im Prüffenster ohne Paragraf */
 const intern = () => st.ex.wer === 'Mitarbeiter';
 /* Wortlaut von der Kanzlei vorgegeben, gilt für Mitarbeiter und Kunden. Warnt nur, sperrt das Senden nicht. */
 const BW_NEIN = 'Ist der Bewirtungskostenbeleg nicht vollständig ausgefüllt, werden die Kosten nicht als Betriebsausgaben nach § 4 Abs. 5 Nr. 2 EStG vom Finanzamt anerkannt! DIES GILT FÜR MITARBEITER UND KUNDEN!';
@@ -559,10 +559,8 @@ function update(){
 
 function infoLines(de){
   const x = st.ex, L = [['Belegart', st.kind], ['Zahlungsart', st.pay], ['Erfasst am', de]];
-  if (st.kind === 'Bewirtung'){
-    L.push(['Bewirtet wurden', st.ex.wer]);
-    L.push(['Bewirtungsbeleg', st.ex.bw === 'nein' ? 'Laut Mandant NICHT vollständig ausgefüllt.' : `Laut Mandant vollständig ausgefüllt: Anlass und Teilnehmer sind auf dem Beleg vermerkt${intern() ? '' : ' (§ 4 Abs. 5 Satz 1 Nr. 2 EStG)'}.`]);
-  }
+  /* Ob der Bewirtungsbeleg vollständig ist, gehört auf Wunsch der Kanzlei nicht ins PDF */
+  if (st.kind === 'Bewirtung') L.push(['Bewirtet wurden', st.ex.wer]);
   if (st.kind === 'Geschenk') L.push(['Beschenkt wurden', st.ex.empf]);
   return L;
 }

@@ -38,8 +38,8 @@ bedienen die App nebenbei am Handy, ohne Einweisung. Für jede Änderung gilt:
      „Beide“, sonst würde das auch beim reinen Geschäftsessen gewählt; steht im
      PDF, die steuerliche Einordnung macht die Kanzlei) und „Haben Sie den
      Bewirtungsbeleg vollständig ausgefüllt?“ Bei „Nein“ kommt ein roter
-     Hinweis (Wortlaut der Kanzlei, für Mitarbeiter und Kunden gleich). Senden bleibt möglich, das PDF vermerkt
-     „NICHT vollständig ausgefüllt“.
+     Hinweis (Wortlaut der Kanzlei, für Mitarbeiter und Kunden gleich). Senden bleibt möglich.
+     Die Antwort steht bewusst **nicht** im PDF (Vorgabe der Kanzlei), nur in der App.
    - *Geschenk:* „Wen haben Sie beschenkt?“ (Mitarbeiter / Kunden) und für beide
      derselbe kurze Hinweis: Name und Anlass notieren. Grenzen (50 €, 60 €) und
      Paragrafen stehen bewusst nicht in der App, sondern im Merkblatt.
