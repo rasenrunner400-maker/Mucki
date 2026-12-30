@@ -32,7 +32,8 @@ bedienen die App nebenbei am Handy, ohne Einweisung. Für jede Änderung gilt:
    Foto kommt das Fenster „Passt das Foto?“ mit gestricheltem Rahmen zum
    Zuschneiden und Knopf „Drehen“. Antippen des Fotos öffnet es erneut.
 2. **Was für ein Beleg?**
-   - *Normaler Beleg:* keine Nachfrage.
+   - *Rechnung und Quittung* (im Code `Normal`): keine Nachfrage. Nicht wieder
+     „Normaler Beleg“ nennen.
    - *Bewirtung:* „Wen haben Sie bewirtet?“ (Mitarbeiter / Kunden; bewusst kein
      „Beide“, sonst würde das auch beim reinen Geschäftsessen gewählt; steht im
      PDF, die steuerliche Einordnung macht die Kanzlei) und „Haben Sie den

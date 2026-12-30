@@ -184,7 +184,7 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 150px;display:grid;gap:14px
   <section class="step" id="sk">
     <h2><span class="num">2</span>Was für ein Beleg?<span class="req" aria-label="Pflichtfeld">*</span></h2>
     <div class="pay" id="kind">
-      <button data-v="Normal" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Normaler Beleg</button>
+      <button data-v="Normal" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Rechnung und Quittung</button>
       <button data-v="Bewirtung" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 3-3 6s1 4 3 4v8"/></svg>Bewirtung</button>
       <button data-v="Geschenk" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1.5S9 9 12 9zM12 9c2-4 6-4 6-1.5S15 9 12 9z"/></svg>Geschenk</button>
     </div>
@@ -667,8 +667,8 @@ function checks(){
     add(dark.length ? 'wa' : 'ok', dark.length ? `Foto ${dark.join(', ')} wirkt zu dunkel` : 'Fotos hell genug', dark.length ? 'Bitte prüfen, ob alles lesbar ist – sonst mit mehr Licht neu fotografieren.' : '');
     add(blur.length ? 'wa' : 'ok', blur.length ? `Foto ${blur.join(', ')} wirkt unscharf` : 'Fotos scharf', blur.length ? 'Bitte prüfen, ob Betrag und Datum lesbar sind – sonst neu fotografieren.' : '');
   }
-  if (!st.kind) add('no', 'Belegart fehlt', 'Normaler Beleg, Bewirtung oder Geschenk wählen.');
-  else if (st.kind === 'Normal') add('ok', 'Belegart: normaler Beleg', '');
+  if (!st.kind) add('no', 'Belegart fehlt', 'Rechnung und Quittung, Bewirtung oder Geschenk wählen.');
+  else if (st.kind === 'Normal') add('ok', 'Belegart: Rechnung und Quittung', '');
   else if (st.kind === 'Bewirtung'){
     add(st.ex.wer ? 'ok' : 'no', st.ex.wer ? `Bewirtet: ${st.ex.wer}` : 'Angabe fehlt: Wen haben Sie bewirtet?', st.ex.wer ? '' : 'Mitarbeiter oder Kunden wählen.');
     if (st.ex.bw === 'ja') add('ok', 'Bewirtungsbeleg vollständig ausgefüllt', `Anlass, Teilnehmer und Unterschrift auf dem Beleg${intern() ? '' : ' (§ 4 Abs. 5 Satz 1 Nr. 2 EStG)'}.`);
