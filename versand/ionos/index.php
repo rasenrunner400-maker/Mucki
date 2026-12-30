@@ -5,7 +5,7 @@
  * Belege werden hier nicht gespeichert. Einrichtung: siehe README.md im Ordner darüber.
  */
 
-// Absender: muss ein vorhandenes Postfach der eigenen Internetadresse sein
+// Absender: die Internetadresse muss zum Webspace-Vertrag gehören
 const ABSENDER = 'BITTE-EINTRAGEN';
 // Nur Mucki darf den Dienst im Browser benutzen
 const APP = 'https://rasenrunner400-maker.github.io';
@@ -13,9 +13,9 @@ const MAX_MB = 15;
 // Schutz vor Missbrauch: höchstens so viele E-Mails pro Stunde, alle Mandanten zusammen
 const MAX_PRO_STUNDE = 300;
 
-function antwort($ok, $error = '') {
+function antwort($ok, $error = '', $grund = '') {
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode(['ok' => $ok, 'error' => $error], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['ok' => $ok, 'error' => $error] + ($grund ? ['grund' => $grund] : []), JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
 }
 
@@ -31,6 +31,22 @@ function nochPlatz() {
     return $n <= MAX_PRO_STUNDE;
 }
 
+/**
+ * Verschickt die E-Mail. Manche Anbieter lehnen die Absender-Angabe "-f" ab, andere verlangen sie:
+ * deshalb erst ohne, dann mit. Rückgabe: '' = verschickt, sonst der technische Grund.
+ */
+function verschicken($an, $betreff, $inhalt, $kopf) {
+    if (!function_exists('mail')) return 'mail() gesperrt';
+    $grund = 'PHP ' . PHP_VERSION;
+    foreach (['', '-f' . ABSENDER] as $zusatz) {
+        error_clear_last();
+        if (@mail($an, $betreff, $inhalt, $kopf, $zusatz)) return '';
+        $e = error_get_last();
+        $grund .= ' | ' . ($zusatz ? 'mit -f' : 'ohne -f') . ': ' . ($e ? substr($e['message'], 0, 200) : 'abgelehnt');
+    }
+    return $grund;
+}
+
 ini_set('display_errors', '0');
 header('Access-Control-Allow-Origin: ' . APP);
 header('Vary: Origin');
@@ -41,7 +57,7 @@ $methode = $_SERVER['REQUEST_METHOD'] ?? '';
 
 if ($methode === 'GET') {
     header('Content-Type: text/plain; charset=utf-8');
-    echo $bereit ? 'Mucki-Versanddienst ist bereit.' : 'Mucki-Versanddienst: Absender fehlt noch.';
+    echo $bereit ? 'Mucki-Versanddienst ist bereit. (Fassung 2)' : 'Mucki-Versanddienst: Absender fehlt noch.';
     exit;
 }
 if ($methode !== 'POST') { http_response_code(405); exit; }
@@ -73,5 +89,5 @@ $inhalt = "--$grenze\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Trans
     . "Beleg aus der Mucki-App, siehe Anhang.\r\n"
     . "--$grenze\r\nContent-Type: application/pdf; name=\"$name\"\r\nContent-Transfer-Encoding: base64\r\n"
     . "Content-Disposition: attachment; filename=\"$name\"\r\n\r\n" . chunk_split(base64_encode($pdf)) . "--$grenze--\r\n";
-$ok = mail($an, '=?UTF-8?B?' . base64_encode($betreff) . '?=', $inhalt, $kopf, '-f' . ABSENDER);
-antwort($ok, $ok ? '' : 'Senden fehlgeschlagen');
+$grund = verschicken($an, '=?UTF-8?B?' . base64_encode($betreff) . '?=', $inhalt, $kopf);
+antwort($grund === '', $grund === '' ? '' : 'Senden fehlgeschlagen', $grund);

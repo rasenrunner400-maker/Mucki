@@ -14,7 +14,7 @@ Voraussetzung: Webspace mit PHP ab 7.4 und HTTPS, z. B. IONOS Webhosting.
 3. Auf dem Webspace einen neuen Ordner `mucki-versand` anlegen und die Datei hineinladen.
    Vorhandene Dateien nicht verändern.
 4. `https://…/mucki-versand/` im Browser öffnen. Es muss dort stehen:
-   „Mucki-Versanddienst ist bereit.“
+   „Mucki-Versanddienst ist bereit. (Fassung 2)“
 5. Diese Adresse (mit dem `/` am Ende) in `index.html` bei `SEND_URL` eintragen.
 
 Der Dienst speichert keine Belege, sendet nur PDF-Dateien und nur an
