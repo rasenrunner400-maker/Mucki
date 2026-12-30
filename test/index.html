@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1f3fbf">
 <title>Mucki Test</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="Mucki ist eine einfache Handy-App zum Fotografieren von Belegen: Fotos aufnehmen, Belegart und Zahlungsart wählen, im Fenster „Alles bereit?“ prüfen und als einseitiges PDF an Invoice Fetcher senden. Fröhlicher Stil mit einem Nymphensittich mit Brille als Figur, kräftigem Blau, Koralle und Gelb. Belegscanner, Beleg-Upload.">
+<meta name="claude:search" content="Mucki ist eine einfache Handy-App zum Fotografieren von Belegen: Fotos aufnehmen, Belegart und Zahlungsart wählen, im Fenster „Alles bereit?“ prüfen und als PDF an Invoice Fetcher senden. Fröhlicher Stil mit einem Nymphensittich mit Brille als Figur, kräftigem Blau, Koralle und Gelb. Belegscanner, Beleg-Upload.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
 <style>
@@ -284,7 +284,7 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 150px;display:grid;gap:14px
 <div class="sheet" id="revSheet" role="dialog" aria-modal="true" aria-labelledby="revT">
   <div class="box rev">
     <h2 id="revT">Alles bereit?</h2>
-    <canvas class="revpv" id="revCv" width="595" height="842" aria-label="Vorschau der PDF-Seite"></canvas>
+    <canvas class="revpv" id="revCv" width="595" height="842" aria-label="Vorschau der ersten PDF-Seite"></canvas>
     <ul class="revl" id="revList"></ul>
     <p class="revsum" id="revSum"></p>
     <div class="row"><button class="sec" id="revBack">Ändern</button><button class="pri" id="revGo">Jetzt senden</button></div>
@@ -557,7 +557,7 @@ function update(){
     : !st.kind ? 'Jetzt wählen: Was für ein Beleg ist das?'
     : miss.length ? (st.kind === 'Bewirtung' ? (!st.ex.wer ? 'Bitte angeben: Wen haben Sie bewirtet?' : 'Bitte angeben: Haben Sie den Bewirtungsbeleg vollständig ausgefüllt?') : 'Bitte angeben: Wen haben Sie beschenkt?')
     : !st.pay ? 'Jetzt noch die Zahlungsart wählen.'
-    : `${st.pages.length} Foto${st.pages.length>1?'s':''} · ${st.kind === 'Normal' ? 'Beleg' : st.kind} · ${st.pay} · alles auf einer PDF-Seite`;
+    : `${st.pages.length} Foto${st.pages.length>1?'s':''} · ${st.kind === 'Normal' ? 'Beleg' : st.kind} · ${st.pay} · alles in einem PDF`;
 }
 
 function infoLines(){
@@ -589,6 +589,8 @@ function wrap(s, max){
   }
   return out;
 }
+/* Blauer Balken unten, damit die Buchhaltung weitere Seiten nicht übersieht */
+const pageNote = (i, n) => `SEITE ${i+1} VON ${n}  –  ` + (i === n-1 ? 'letzte Seite dieses Belegs' : i === n-2 ? 'es folgt noch 1 Seite' : `es folgen noch ${n-1-i} Seiten`);
 function makePdf(pages, label, info){
   const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
   const push = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
@@ -598,40 +600,31 @@ function makePdf(pages, label, info){
     if (stream){ push('\nstream\n'); push(stream); push('\nendstream'); }
     push('\nendobj\n');
   };
-  /* alle Fotos auf EINER A4-Seite */
-  const n = pages.length, W = 595.28, H = 841.89, m = 24, top = 46, gap = 8;
-  const lines = info ? info.flatMap(([k, v]) => wrap(`${k}: ${v}`, 110)) : [];
-  const bottom = m + (lines.length ? lines.length * 12 + 12 : 0);
-  const aw = W - 2*m, ah = H - top - bottom;
-  let best = { s: 0, c: 1 };
-  for (let c = 1; c <= n; c++){
-    const r = Math.ceil(n / c), cw = (aw - (c-1)*gap) / c, ch = (ah - (r-1)*gap) / r;
-    const s = Math.min(...pages.map(p => Math.min(cw / p.w, ch / p.h)));
-    if (s > best.s) best = { s, c, cw, ch };
-  }
-  const { c: cols, cw, ch } = best, a = [];
-  pages.forEach((p, i) => {
-    const col = i % cols, row = Math.floor(i / cols), s = Math.min(cw / p.w, ch / p.h);
-    const dw = p.w*s, dh = p.h*s, cx = m + col*(cw+gap), ctop = H - top - row*(ch+gap);
-    const x = cx + (cw-dw)/2, y = ctop - ch + (ch-dh)/2;
-    a.push(`q ${dw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /Im${i} Do Q\n`);
-    if (n > 1) a.push(`0.12 0.25 0.75 rg ${(x+4).toFixed(2)} ${(y+dh-20).toFixed(2)} 16 16 re f\nBT 1 g /F2 10 Tf ${(x+9).toFixed(2)} ${(y+dh-16).toFixed(2)} Td (${i+1}) Tj ET\n`);
-  });
-  a.push(`BT 0 g /F1 10 Tf ${m} ${(H-28).toFixed(2)} Td (`, latin(`${label}  |  ${n} Foto${n > 1 ? 's' : ''} auf einer Seite`), ') Tj ET\n');
-  const stamp = String(st.pay || '').toUpperCase(), sw = stamp.length * 7.4 + 16, sx = W - m - sw;
-  if (stamp) a.push(`0.757 0.071 0.122 RG 1.5 w ${sx.toFixed(2)} ${(H-35).toFixed(2)} ${sw.toFixed(2)} 20 re S\nBT 0.757 0.071 0.122 rg /F2 11 Tf ${(sx+8).toFixed(2)} ${(H-28.8).toFixed(2)} Td (`, latin(stamp), ') Tj ET\n');
-  lines.forEach((l, i) => a.push(`BT 0.15 g /F1 9 Tf ${m} ${(bottom - 14 - i*12).toFixed(2)} Td (`, latin(l), ') Tj ET\n'));
-  const cs = cat(a);
-  const imgs = pages.map((_, i) => `/Im${i} ${7+i} 0 R`).join(' ');
+  /* jedes Foto auf einer eigenen A4-Seite, alle Seiten in einem PDF */
+  const n = pages.length, W = 595.28, H = 841.89, m = 24, top = 46;
+  const kids = pages.map((_, i) => `${5+3*i} 0 R`).join(' ');
   push('%PDF-1.4\n');
   obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
-  obj(2, '<< /Type /Pages /Kids [5 0 R] /Count 1 >>');
+  obj(2, `<< /Type /Pages /Kids [${kids}] /Count ${n} >>`);
   obj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
   obj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
-  obj(5, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${imgs} >> >> /Contents 6 0 R >>`);
-  obj(6, `<< /Length ${cs.length} >>`, cs);
-  pages.forEach((p, i) => obj(7+i, `<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>`, p.jpg));
-  const size = 7 + n, xref = len;
+  const stamp = String(st.pay || '').toUpperCase(), sw = stamp.length * 7.4 + 16, sx = W - m - sw;
+  pages.forEach((p, i) => {
+    const a = [], lines = info && !i ? info.flatMap(([k, v]) => wrap(`${k}: ${v}`, 110)) : [], bar = n > 1 ? 28 : 0;
+    const bottom = m + bar + (lines.length ? lines.length * 12 + 12 : 0);
+    const s = Math.min((W - 2*m) / p.w, (H - top - bottom) / p.h), dw = p.w*s, dh = p.h*s;
+    const x = (W - dw) / 2, y = bottom + (H - top - bottom - dh) / 2;
+    a.push(`q ${dw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /Im0 Do Q\n`);
+    a.push(`BT 0 g /F1 10 Tf ${m} ${(H-28).toFixed(2)} Td (`, latin(label), ') Tj ET\n');
+    if (stamp) a.push(`0.757 0.071 0.122 RG 1.5 w ${sx.toFixed(2)} ${(H-35).toFixed(2)} ${sw.toFixed(2)} 20 re S\nBT 0.757 0.071 0.122 rg /F2 11 Tf ${(sx+8).toFixed(2)} ${(H-28.8).toFixed(2)} Td (`, latin(stamp), ') Tj ET\n');
+    if (bar) a.push(`0.12 0.25 0.75 rg ${m} ${m} ${(W-2*m).toFixed(2)} 22 re f\nBT 1 g /F2 12 Tf ${m+10} ${m+7} Td (`, latin(pageNote(i, n)), ') Tj ET\n');
+    lines.forEach((l, k) => a.push(`BT 0.15 g /F1 9 Tf ${m} ${(bottom - 14 - k*12).toFixed(2)} Td (`, latin(l), ') Tj ET\n'));
+    const cs = cat(a), id = 5 + 3*i;
+    obj(id, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << /Im0 ${id+2} 0 R >> >> /Contents ${id+1} 0 R >>`);
+    obj(id+1, `<< /Length ${cs.length} >>`, cs);
+    obj(id+2, `<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>`, p.jpg);
+  });
+  const size = 5 + 3*n, xref = len;
   push(`xref\n0 ${size}\n0000000000 65535 f \n`);
   for (let id = 1; id < size; id++) push(String(offs[id]).padStart(10,'0') + ' 00000 n \n');
   push(`trailer\n<< /Size ${size} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
@@ -654,7 +647,7 @@ function markMissing(){
 function checks(){
   const L = [], n = st.pages.length;
   const add = (lvl, t, s) => L.push({ lvl, t, s });
-  add(n ? 'ok' : 'no', n ? `${n} Foto${n > 1 ? 's' : ''} aufgenommen` : 'Kein Foto', n ? (n > 1 ? 'Alle Fotos kommen zusammen auf eine PDF-Seite.' : '') : 'Bitte den Beleg fotografieren.');
+  add(n ? 'ok' : 'no', n ? `${n} Foto${n > 1 ? 's' : ''} aufgenommen` : 'Kein Foto', n ? (n > 1 ? 'Jedes Foto bekommt eine eigene Seite, alles in einem PDF.' : '') : 'Bitte den Beleg fotografieren.');
   const dark = st.pages.map((p,i) => p.q && p.q.dark ? i+1 : 0).filter(Boolean);
   const blur = st.pages.map((p,i) => p.q && p.q.blur ? i+1 : 0).filter(Boolean);
   if (n){
@@ -676,8 +669,9 @@ function checks(){
   add(a ? 'ok' : 'no', a ? 'Empfänger: Invoice Fetcher' : 'Ihre Beleg-Adresse fehlt', a || 'Sie haben die Adresse von Ihrer Kanzlei bekommen.');
   return L;
 }
+/* zeigt die erste PDF-Seite */
 function preview(){
-  const cv = $('revCv'), g = cv.getContext('2d'), W = 595, H = 842, m = 24, top = 46, gap = 8, n = st.pages.length;
+  const cv = $('revCv'), g = cv.getContext('2d'), W = 595, H = 842, m = 24, top = 46, n = st.pages.length;
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
   g.fillStyle = '#1b1a36'; g.font = '10px Helvetica, Arial, sans-serif';
   g.fillText(`${st.kind === 'Normal' || !st.kind ? 'Beleg' : st.kind}  |  Zahlungsart: ${st.pay || '–'}`, m, 28);
@@ -685,15 +679,11 @@ function preview(){
   if (!n) return;
   const lines = st.kind && st.kind !== 'Normal' ? infoLines().filter(l => l[1]).flatMap(([k, v]) => wrap(`${k}: ${v}`, 110)) : [];
   g.fillStyle = '#262626'; g.font = '9px Helvetica, Arial, sans-serif';
-  const bottom = m + (lines.length ? lines.length * 12 + 12 : 0), aw = W - 2*m, ah = H - top - bottom;
+  const bar = n > 1 ? 28 : 0, bottom = m + bar + (lines.length ? lines.length * 12 + 12 : 0), ah = H - top - bottom;
   lines.forEach((l, i) => g.fillText(l, m, H - bottom + 14 + i*12));
-  let best = { s: 0 };
-  for (let c = 1; c <= n; c++){ const r = Math.ceil(n/c), cw = (aw-(c-1)*gap)/c, ch = (ah-(r-1)*gap)/r, s = Math.min(...st.pages.map(p => Math.min(cw/p.w, ch/p.h))); if (s > best.s) best = { s, c, cw, ch }; }
-  st.pages.forEach((p, i) => {
-    const col = i % best.c, row = Math.floor(i / best.c), s = Math.min(best.cw/p.w, best.ch/p.h), dw = p.w*s, dh = p.h*s;
-    const x = m + col*(best.cw+gap) + (best.cw-dw)/2, y = top + row*(best.ch+gap) + (best.ch-dh)/2;
-    g.drawImage(p.cv, x, y, dw, dh);
-  });
+  const p = st.pages[0], s = Math.min((W - 2*m) / p.w, ah / p.h), dw = p.w*s, dh = p.h*s;
+  g.drawImage(p.cv, (W - dw) / 2, top + (ah - dh) / 2, dw, dh);
+  if (bar){ g.fillStyle = '#1f3fbf'; g.fillRect(m, H-m-22, W-2*m, 22); g.fillStyle = '#fff'; g.font = 'bold 12px Helvetica, Arial, sans-serif'; g.fillText(pageNote(0, n), m+10, H-m-7); }
 }
 function openReview(){
   const L = checks(), bad = L.filter(x => x.lvl === 'no').length, warn = L.filter(x => x.lvl === 'wa').length, red = L.some(x => x.lvl === 'ro');
