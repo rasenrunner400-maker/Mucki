@@ -529,16 +529,14 @@ $('extra').addEventListener('click', e => {
   update();
 });
 
-/* Nur Mitarbeiter: § 4 Abs. 5 Satz 1 Nr. 2 EStG gilt nicht, daher ohne Paragraf */
+/* Mitarbeiter: Vermerk „ausgefüllt“ im Prüffenster und PDF ohne Paragraf */
 const intern = () => st.ex.wer === 'Mitarbeiter';
-/* Wortlaut von der Kanzlei vorgegeben. Warnt nur, sperrt das Senden nicht. */
-const BW_NEIN = 'Ist der Bewirtungskostenbeleg nicht vollständig ausgefüllt, werden die Kosten nicht als Betriebsausgaben nach § 4 Abs. 5 Nr. 2 EStG vom Finanzamt anerkannt!';
+/* Wortlaut von der Kanzlei vorgegeben, gilt für Mitarbeiter und Kunden. Warnt nur, sperrt das Senden nicht. */
+const BW_NEIN = 'Ist der Bewirtungskostenbeleg nicht vollständig ausgefüllt, werden die Kosten nicht als Betriebsausgaben nach § 4 Abs. 5 Nr. 2 EStG vom Finanzamt anerkannt! Dies gilt für Mitarbeiter und Kunden!';
 function bewirtungWarn(){
   const w = $('bwarn'); if (!w) return;
-  const k = st.ex.bw !== 'nein' ? '' : intern() ? 'intern' : 'gast';
-  if (w.dataset.k === k) return;
-  w.dataset.k = k;
-  w.innerHTML = !k ? '' : `<div class="alert" role="alert">${k === 'intern' ? 'Bitte Anlass und alle Teilnehmer auf dem Beleg notieren.' : BW_NEIN}</div>`;
+  const t = st.ex.bw === 'nein' ? BW_NEIN : '';
+  if (w.textContent !== t) w.innerHTML = t && `<div class="alert" role="alert">${t}</div>`;
 }
 function geschenkWarn(){
   const w = $('gwarn'); if (!w) return;
@@ -672,7 +670,7 @@ function checks(){
   else if (st.kind === 'Bewirtung'){
     add(st.ex.wer ? 'ok' : 'no', st.ex.wer ? `Bewirtet: ${st.ex.wer}` : 'Angabe fehlt: Wen haben Sie bewirtet?', st.ex.wer ? '' : 'Mitarbeiter oder Kunden wählen.');
     if (st.ex.bw === 'ja') add('ok', 'Bewirtungsbeleg vollständig ausgefüllt', `Anlass, Teilnehmer und Unterschrift auf dem Beleg${intern() ? '' : ' (§ 4 Abs. 5 Satz 1 Nr. 2 EStG)'}.`);
-    else if (st.ex.bw === 'nein') add('ro', 'Bewirtungsbeleg nicht vollständig ausgefüllt', intern() ? 'Bitte Anlass und alle Teilnehmer auf dem Beleg notieren.' : BW_NEIN);
+    else if (st.ex.bw === 'nein') add('ro', 'Bewirtungsbeleg nicht vollständig ausgefüllt', BW_NEIN);
     else add('no', 'Angabe fehlt: Bewirtungsbeleg ausgefüllt?', 'Bitte „Ja“ oder „Nein“ wählen.');
   }
   else if (st.kind === 'Geschenk') add(st.ex.empf ? 'ok' : 'no', st.ex.empf ? `Geschenk an: ${st.ex.empf}` : 'Empfänger fehlt',
