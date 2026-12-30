@@ -54,6 +54,7 @@ bedienen die App nebenbei am Handy, ohne Einweisung. Für jede Änderung gilt:
 Das PDF ist immer **eine A4-Seite** mit allen Fotos, Kopfzeile und rotem Stempel
 der Zahlungsart, bei Bewirtung und Geschenk zusätzlich mit Angaben am Seitenende.
 Dateiname: `Belegart_JJJJ-MM-TT_Zahlungsart.pdf` (Datum = Erfassungstag).
+Auf der PDF-Seite selbst steht das Erfassungsdatum nicht.
 
 ## Technik
 
