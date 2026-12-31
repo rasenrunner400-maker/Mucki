@@ -254,7 +254,19 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 150px;display:grid;gap:14px
   </div>
 </div>
 
+<div class="sheet" id="askSheet" role="dialog" aria-modal="true" aria-labelledby="askT">
+  <div class="box">
+    <h2 id="askT">Beleg-Adresse ändern?</h2>
+    <p>Dieser Link möchte Ihre Beleg-Adresse ändern.</p>
+    <p class="askad">Bisher:<b id="askOld"></b></p>
+    <p class="askad">Neu:<b id="askNew"></b></p>
+    <p>Bitte nur ändern, wenn der Link von Ihrer Kanzlei kommt.</p>
+    <div class="row"><button class="sec" id="askYes">Ja, ändern</button><button class="pri" id="askNo">Nein, so lassen</button></div>
+  </div>
+</div>
+
 <style>
+.askad{margin-top:12px}.askad b{display:block;overflow-wrap:anywhere;color:var(--ink)}
 .croparea{display:grid;justify-content:center;padding:16px 0;background:var(--soft);border-radius:18px}
 .cropst{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
 .cropst canvas{display:block;width:100%;height:100%}
@@ -324,7 +336,7 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 150px;display:grid;gap:14px
 
 <script>
 {
-/* Versanddienst (Google Apps Script). Leer = Versand über das Mail-Programm */
+/* Versanddienst (versand/ionos/mucki.php). Leer = Versand über das Mail-Programm */
 const SEND_URL = 'https://steuerkanzlei-zender.de/mucki-versand/mucki.php';
 const $ = id => document.getElementById(id);
 const st = { pages: [], pay: null, file: null, kind: null, ex: {} };
@@ -343,10 +355,12 @@ const addrToUrl = () => {
   if (!addr() || matchMedia('(display-mode: standalone)').matches || navigator.standalone) return;
   try { history.replaceState(null, '', '?an=' + encodeURIComponent(addr())); store.set('testIfLink', addr()); } catch(e){}
 };
-/* Nur ein neuer Link ändert die Adresse. Sonst würde das Startbildschirm-Symbol eine Änderung über das Zahnrad zurücksetzen. */
+/* Nur ein neuer Link ändert die Adresse. Sonst würde das Startbildschirm-Symbol eine Änderung über das Zahnrad zurücksetzen.
+   Ist schon eine Adresse gespeichert, erst nachfragen (askAddr): sonst könnte ein fremder Link Belege unbemerkt umleiten. */
 const urlAddr = (new URLSearchParams(location.search).get('an') || '').trim();
-if (okAddr(urlAddr) && (urlAddr !== store.get('testIfLink') || !addr())){ setAddr(urlAddr); store.set('testIfLink', urlAddr); }
-addrToUrl();
+const askNew = okAddr(urlAddr) && addr() && urlAddr !== store.get('testIfLink') && urlAddr.toLowerCase() !== addr().toLowerCase();
+if (okAddr(urlAddr) && !addr()){ setAddr(urlAddr); store.set('testIfLink', urlAddr); }
+if (!askNew) addrToUrl();
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -970,8 +984,15 @@ $('setOk').addEventListener('click', () => {
   else { $('addrIn').style.borderColor = '#c1121f'; $('setErr').textContent = 'Bitte prüfen: Die Adresse endet auf @invoicefetcher.email.'; }
 });
 
+/* Fremder oder neuer Link: Adresse erst nach Zustimmung übernehmen */
+function askAddr(){
+  $('askOld').textContent = addr(); $('askNew').textContent = urlAddr; $('askSheet').classList.add('open');
+  const done = yes => { if (yes) setAddr(urlAddr); store.set('testIfLink', urlAddr); addrToUrl(); $('askSheet').classList.remove('open'); };
+  $('askYes').addEventListener('click', () => done(true)); $('askNo').addEventListener('click', () => done(false));
+}
+
 renderPhotos();
-if (!addr()) openAddr();
+if (!addr()) openAddr(); else if (askNew) askAddr();
 }
 </script>
 </body>
