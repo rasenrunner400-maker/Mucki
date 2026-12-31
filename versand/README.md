@@ -18,13 +18,19 @@ IONOS abgelehnt.)
 4. `https://…/mucki-versand/mucki.php` im Browser öffnen und **gleich** das Passwort des
    Postfachs eingeben. Es wird geprüft und in `mucki-zugang.php` auf dem Webspace gespeichert;
    die Eingabeseite erscheint danach nicht mehr.
-5. Seite neu öffnen. Es muss dort stehen: „Mucki-Versanddienst ist bereit. (Fassung 3)“
+5. Seite neu öffnen. Es muss dort stehen: „Mucki-Versanddienst ist bereit. (Fassung 4)“
 6. Diese Adresse in `index.html` bei `SEND_URL` eintragen.
 
 Neues Passwort: `mucki-zugang.php` löschen und Schritt 4 wiederholen.
 
-Der Dienst speichert keine Belege, sendet nur PDF-Dateien und nur an
-`…@invoicefetcher.email`, höchstens 300 pro Stunde.
+Neue Fassung: nur `mucki.php` ersetzen, das Passwort bleibt gespeichert. Alte Fassungen
+(z. B. `index.php`) löschen, sonst bleiben sie erreichbar.
+
+Der Dienst speichert keine Belege und sendet nur an `…@invoicefetcher.email`, höchstens
+300 pro Stunde und 100 je Internetanschluss. Er nimmt nur PDFs an, die genau so aufgebaut
+sind, wie `makePdf()` in `index.html` sie baut (`istMuckiPdf()`). So kommen weder Programmcode
+noch Anhänge durch. **Wird `makePdf()` geändert, zuerst `istMuckiPdf()` anpassen und
+hochladen**, sonst lehnt der Dienst die Belege ab und die App weicht auf den E-Mail-Weg aus.
 Vertrag zur Auftragsverarbeitung und Verschwiegenheit (§ 203 StGB) vorher klären.
 
 ## Fassung 2: Google Apps Script (`Code.gs`), nur zum Testen

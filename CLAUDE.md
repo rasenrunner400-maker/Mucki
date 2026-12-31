@@ -104,13 +104,16 @@ danach und sperrt das Senden.
 - Die Kanzlei verschickt persönliche Links: `…/Mucki/?an=name@invoicefetcher.email`.
   Alternativ trägt der Mandant die Adresse ein (Zahnrad).
 - Gespeichert wird in `localStorage` (`ifAddr`; `ifLink` = zuletzt übernommener Link).
+- Ist schon eine Adresse gespeichert, fragt die App bei einem anderen Link erst nach
+  (`askAddr()`), damit niemand Belege unbemerkt umleiten kann.
 - `manifest.webmanifest` hat absichtlich kein `start_url`: So übernimmt das
   Startbildschirm-Symbol den Link samt `?an=…`. Nicht wieder eintragen.
 
 ## Beim Ändern beachten
 
 - `makePdf()` und `preview()` bauen dasselbe Layout getrennt nach: immer beide
-  anpassen.
+  anpassen. Der Versanddienst nimmt nur PDFs mit genau diesem Aufbau an: vorher auch
+  `istMuckiPdf()` in `versand/ionos/mucki.php` anpassen, die Kanzlei muss die Datei hochladen.
 - Eine neue Beleg- oder Zahlungsart betrifft mehrere Stellen: Knöpfe, `EXTRA`,
   `need()`/`missing()`, `update()`, `checks()`, `infoLines()` und ggf. das
   Zurücksetzen bei `$('next')`.

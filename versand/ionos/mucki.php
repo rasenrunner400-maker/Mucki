@@ -18,6 +18,8 @@ const APP = 'https://rasenrunner400-maker.github.io';
 const MAX_MB = 15;
 // Schutz vor Missbrauch: höchstens so viele E-Mails pro Stunde, alle Mandanten zusammen
 const MAX_PRO_STUNDE = 300;
+// ... und höchstens so viele von einem Internetanschluss, damit ein Einzelner nicht alles blockiert
+const MAX_JE_ANSCHLUSS = 100;
 
 function antwort($ok, $error = '', $grund = '') {
     header('Content-Type: application/json; charset=utf-8');
@@ -25,16 +27,86 @@ function antwort($ok, $error = '', $grund = '') {
     exit;
 }
 
-/** Zählt nur die Anzahl je Stunde, keine Adressen und keine Belege. */
-function nochPlatz($was, $hoechstens) {
+/**
+ * Zählt je Stunde: alle zusammen und je Internetanschluss. Keine Belege, keine Mandanten-Adressen;
+ * Anschlüsse nur verschlüsselt, mit Beginn der nächsten Stunde wird alles überschrieben.
+ */
+function nochPlatz($was, $hoechstens, $jeAnschluss) {
     $f = @fopen(sys_get_temp_dir() . '/mucki_' . $was . md5(__FILE__) . '.txt', 'c+');
     if (!$f || !flock($f, LOCK_EX)) return true;
-    list($stunde, $n) = array_pad(explode(' ', (string) stream_get_contents($f)), 2, 0);
+    $z = json_decode((string) stream_get_contents($f), true);
     $jetzt = date('YmdH');
-    $n = $stunde === $jetzt ? (int) $n + 1 : 1;
-    if ($n <= $hoechstens) { rewind($f); ftruncate($f, 0); fwrite($f, $jetzt . ' ' . $n); }
+    if (!is_array($z) || ($z['stunde'] ?? '') !== $jetzt) $z = ['stunde' => $jetzt, 'alle' => 0, 'je' => [], 'salz' => bin2hex(random_bytes(16))];
+    $wer = substr(hash_hmac('sha256', $_SERVER['REMOTE_ADDR'] ?? '', $z['salz']), 0, 16);
+    $je = ($z['je'][$wer] ?? 0) + 1;
+    $ok = $z['alle'] < $hoechstens && $je <= $jeAnschluss;
+    if ($ok) {
+        $z['alle']++;
+        $z['je'][$wer] = $je;
+        rewind($f); ftruncate($f, 0); fwrite($f, json_encode($z));
+    }
     fclose($f);
-    return $n <= $hoechstens;
+    return $ok;
+}
+
+/**
+ * Lässt nur PDFs durch, die Zeichen für Zeichen so aufgebaut sind, wie makePdf() in index.html sie baut:
+ * Seiten mit je einem JPEG-Bild und festem Text. Alles andere (Programmcode, Anhänge, Links) fällt durch.
+ * Ändert sich makePdf(), muss diese Prüfung mit geändert und neu hochgeladen werden.
+ */
+function istMuckiPdf($p) {
+    $pos = 0;
+    $lage = [];
+    $fest = function ($t) use ($p, &$pos) {
+        if (substr($p, $pos, strlen($t)) !== $t) return false;
+        $pos += strlen($t);
+        return true;
+    };
+    $muster = function ($m) use ($p, &$pos) {
+        if (!preg_match('~\G' . $m . '~', $p, $t, 0, $pos)) return null;
+        $pos += strlen($t[0]);
+        return $t;
+    };
+    $objekt = function ($id, $t) use ($fest, &$pos, &$lage) {
+        $lage[$id] = $pos;
+        return $fest("$id 0 obj\n$t\nendobj\n");
+    };
+    if (!$fest("%PDF-1.4\n") || !$objekt(1, '<< /Type /Catalog /Pages 2 0 R >>')) return false;
+    $lage[2] = $pos;
+    if (!($t = $muster('2 0 obj\n<< /Type /Pages /Kids \[([0-9R ]{5,2000})\] /Count ([1-9]\d?) >>\nendobj\n'))) return false;
+    $n = (int) $t[2];
+    $seiten = [];
+    for ($i = 0; $i < $n; $i++) $seiten[] = (5 + 3 * $i) . ' 0 R';
+    if ($t[1] !== implode(' ', $seiten)) return false;
+    foreach ([3 => 'Helvetica', 4 => 'Helvetica-Bold'] as $id => $schrift) {
+        if (!$objekt($id, "<< /Type /Font /Subtype /Type1 /BaseFont /$schrift /Encoding /WinAnsiEncoding >>")) return false;
+    }
+    $zahl = '-?\d{1,4}(?:\.\d{1,3})?';
+    $wort = '\((?:[^()\\\\\r\n]|\\\\[()\\\\])*+\)';
+    $zeile = "(?:q(?: $zahl){6} cm /Im0 Do Q|BT(?: $zahl){1,3} r?g /F[12] \d{1,2} Tf $zahl $zahl Td $wort Tj ET"
+        . "|(?:$zahl ){3}RG $zahl w(?: $zahl){4} re S|(?:$zahl ){3}rg(?: $zahl){4} re f)\n";
+    for ($i = 0; $i < $n; $i++) {
+        $id = 5 + 3 * $i;
+        if (!$objekt($id, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << /Im0 '
+            . ($id + 2) . ' 0 R >> >> /Contents ' . ($id + 1) . ' 0 R >>')) return false;
+        $lage[$id + 1] = $pos;
+        if (!($t = $muster(($id + 1) . ' 0 obj\n<< /Length (\d{1,5}) >>\nstream\n'))) return false;
+        if (!preg_match("~\A(?:$zeile)+\z~", substr($p, $pos, (int) $t[1]))) return false;
+        $pos += (int) $t[1];
+        if (!$fest("\nendstream\nendobj\n")) return false;
+        $lage[$id + 2] = $pos;
+        if (!($t = $muster(($id + 2) . ' 0 obj\n<< /Type /XObject /Subtype /Image /Width (\d{1,4}) /Height (\d{1,4}) /ColorSpace /DeviceRGB'
+            . ' /BitsPerComponent 8 /Filter /DCTDecode /Length (\d{1,8}) >>\nstream\n'))) return false;
+        $bild = @getimagesizefromstring(substr($p, $pos, (int) $t[3]));
+        if (!$bild || $bild[2] !== IMAGETYPE_JPEG || $bild[0] !== (int) $t[1] || $bild[1] !== (int) $t[2]) return false;
+        $pos += (int) $t[3];
+        if (!$fest("\nendstream\nendobj\n")) return false;
+    }
+    $groesse = 5 + 3 * $n;
+    $start = $pos;
+    $ende = "xref\n0 $groesse\n0000000000 65535 f \n";
+    for ($id = 1; $id < $groesse; $id++) $ende .= sprintf("%010d 00000 n \n", $lage[$id]);
+    return $fest($ende . "trailer\n<< /Size $groesse /Root 1 0 R >>\nstartxref\n$start\n%%EOF\n") && $pos === strlen($p);
 }
 
 /**
@@ -89,7 +161,7 @@ function einrichten() {
     if (!$sicher) {
         $hinweis = 'Bitte die Adresse mit https:// am Anfang öffnen.';
     } elseif (isset($_POST['passwort']) && is_string($_POST['passwort'])) {
-        if (!nochPlatz('anmeldung_', 10)) {
+        if (!nochPlatz('anmeldung_', 10, 10)) {
             $hinweis = 'Zu viele Versuche. Bitte in einer Stunde noch einmal.';
         } elseif (($grund = postausgang($_POST['passwort'])) !== '') {
             $hinweis = strncmp($grund, 'Anmeldung: 535', 14) === 0
@@ -128,7 +200,7 @@ $passwort = is_file(ZUGANG) ? (string) include ZUGANG : '';
 if ($bereit && $passwort === '' && ($methode === 'GET' || isset($_POST['passwort']))) einrichten();
 if ($methode === 'GET') {
     header('Content-Type: text/plain; charset=utf-8');
-    echo $bereit ? 'Mucki-Versanddienst ist bereit. (Fassung 3)' : 'Mucki-Versanddienst: Absender fehlt noch.';
+    echo $bereit ? 'Mucki-Versanddienst ist bereit. (Fassung 4)' : 'Mucki-Versanddienst: Absender fehlt noch.';
     exit;
 }
 if ($methode !== 'POST') { http_response_code(405); exit; }
@@ -144,11 +216,12 @@ if (!preg_match('/\A[a-z0-9._+-]+@invoicefetcher\.email\z/i', $an)) antwort(fals
 $pdf = base64_decode($text('data', ''), true);
 unset($d['data']);
 if ($pdf === false || strlen($pdf) < 100 || strlen($pdf) > MAX_MB * 1024 * 1024) antwort(false, 'Dateigröße nicht erlaubt');
-if (strncmp($pdf, '%PDF', 4) !== 0) antwort(false, 'Keine PDF-Datei');
+if (!istMuckiPdf($pdf)) antwort(false, 'Kein Beleg aus der Mucki-App');
 $name = substr(preg_replace('/[^A-Za-z0-9_.-]/', '_', $text('filename', 'Beleg.pdf')), 0, 80);
+$name = preg_replace('/(\.pdf)?\z/i', '', $name, 1) . '.pdf';
 $betreff = trim(preg_replace('/[\x00-\x1F\x7F]+/', ' ', $text('subject', 'Beleg')));
 if (strlen($betreff) > 200) $betreff = 'Beleg';
-if (!nochPlatz('', MAX_PRO_STUNDE)) antwort(false, 'Zu viele Belege, bitte später');
+if (!nochPlatz('', MAX_PRO_STUNDE, MAX_JE_ANSCHLUSS)) antwort(false, 'Zu viele Belege, bitte später');
 
 $grenze = 'mucki_' . bin2hex(random_bytes(12));
 $kopf = implode("\r\n", [
